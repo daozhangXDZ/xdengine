@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "mirror",
+  "title": "镜中相机",
+  "description": "从斜上方看镜面里的机底、镜筒与球。倒影来自同一帧的镜像视图。",
+  "physics": false,
+  "model": "camera.glb",
+  "finishes": [
+    {
+      "name": "polished",
+      "mirror": 0.91
+    }
+  ],
+  "camera": {
+    "target": [
+      0,
+      0.48,
+      0.2
+    ],
+    "yaw": -0.51,
+    "pitch": 0.225,
+    "distance": 7.94,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -0.81,
+      1.2,
+      0.8
+    ],
+    "intensity": 4.3,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.55,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [
+      {
+        "center": [
+          -2.18,
+          0.565,
+          0.07
+        ],
+        "radius": 0.39,
+        "material": {
+          "base_color": [
+            0.73,
+            0.074,
+            0.035
+          ],
+          "roughness": 0.24,
+          "metallic": 0.27
+        }
+      },
+      {
+        "center": [
+          1.82,
+          0.6950000000000001,
+          1.1
+        ],
+        "radius": 0.52,
+        "material": {
+          "base_color": [
+            0.04,
+            0.39,
+            0.44
+          ],
+          "roughness": 0.24,
+          "metallic": 0.73
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "center": [
+          0,
+          0.05499999999999999,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.09,
+            0.108,
+            0.14
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15,
+          "finish": 0
+        }
+      }
+    ]
+  }
+}

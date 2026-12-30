@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.91"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+xd-rhi = { path = "crates/xd-rhi" }
+xd-scene = { path = "crates/xd-scene" }
+xd-render = { path = "crates/xd-render" }
+xd-physics = { path = "crates/xd-physics" }
+wgpu = { version = "26.0.1", default-features = false, features = ["std", "metal", "vulkan", "dx12", "webgpu", "wgsl"] }
+bytemuck = { version = "1.25", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "camera",
+  "title": "胶片相机",
+  "description": "旋转查看嵌入纹理、金属滚花和多层镜组，切换法线检查模型。",
+  "model": "camera.glb",
+  "physics": false,
+  "camera": {
+    "target": [
+      0,
+      1.14,
+      0.18
+    ],
+    "yaw": -0.47,
+    "pitch": 0.31,
+    "distance": 6.52,
+    "fov_y_degrees": 32.872
+  },
+  "lighting": {
+    "sun": [
+      -0.84,
+      1.13,
+      0.52
+    ],
+    "intensity": 4.8,
+    "background": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "shadow_extent": 4.4
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "width": 960,
+    "height": 600,
+    "exposure": -0.65,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {"center": [0, -0.2, 0], "half_size": [100, 0.2, 100], "material": {"base_color": [0.055, 0.083, 0.096], "roughness": 0.62, "metallic": 0}},
+      {"center": [0, 0, 0], "half_size": [2.24, 0.14, 1.2], "material": {"base_color": [0.16, 0.21, 0.22], "roughness": 0.48, "metallic": 0}},
+      {"center": [0, 0.145, 0], "half_size": [2.23, 0.018, 1.19], "material": {"base_color": [0.22, 0.28, 0.27], "roughness": 0.56, "metallic": 0}}
+    ]
+  }
+}

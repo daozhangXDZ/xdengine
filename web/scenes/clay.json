@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "clay",
+  "title": "素陶与白垩",
+  "description": "对比侧光下的陶土棱线、白垩圆环和深色陶碗。切换材质，单独归零漫反射粗糙度，再旋转到逆光和顺光。",
+  "physics": false,
+  "model": "clay.glb",
+  "finishes": [
+    {
+      "name": "terracotta",
+      "diffuse_roughness": 1,
+      "ior": 1.12
+    },
+    {
+      "name": "chalk",
+      "diffuse_roughness": 0.93,
+      "ior": 1.12
+    },
+    {
+      "name": "basalt",
+      "diffuse_roughness": 0.78,
+      "ior": 1.12
+    }
+  ],
+  "camera": {
+    "target": [
+      -0.045,
+      1.145,
+      0
+    ],
+    "yaw": 0.075,
+    "pitch": 0.234,
+    "distance": 6.57,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -0.53,
+      0.79,
+      0.91
+    ],
+    "intensity": 5.3,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.78,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.134,
+            0.099,
+            0.071
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

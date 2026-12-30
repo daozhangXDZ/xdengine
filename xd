@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")" && pwd)"
+export XD_SCENES="${XD_SCENES:-$root/web/scenes}"
+exec cargo +1.91.0 run -q --locked --release --manifest-path "$root/Cargo.toml" -p xd-lab --bin xd -- "$@"

@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "scope": "planning",
+  "focus": "ibl",
+  "stages": [
+    {
+      "id": "M0", "title": "解析参照", "status": "baseline", "families": [],
+      "scope": "Rust、WebGPU、路径追踪、Rapier 固定步、原生读回",
+      "acceptance": "检查着色器、刚体落地、历史失效、静态预览和捕获。"
+    },
+    {
+      "id": "M1", "title": "现有 Forward", "status": "baseline",
+      "families": ["R01","R04","R08","G01","M01","M02","P03"],
+      "scope": "单相机、GLB、网格与纹理、金属粗糙度、方向灯、HDR 到 SDR",
+      "acceptance": "在 Web 与原生对照灯箱和 GLB 的颜色、变换、诊断图与错误输入。"
+    },
+    {
+      "id": "M2", "title": "专业写实材质", "status": "baseline",
+      "families": ["M03","M04","M05","M06"],
+      "scope": "表面输入和组合、特殊材质、透射、介质与贴花",
+      "acceptance": "逐层关闭车漆、薄膜、绒光与扩散，测粗糙漫反射、厚薄片、皮肤、眼睛与毛发的线性响应。"
+    },
+    {
+      "id": "M3", "title": "非真实感与成像", "status": "baseline",
+      "families": ["R06","P01","P04"],
+      "scope": "对象信号、风格化明暗、线条、排线、笔触、空间抗锯齿与后处理",
+      "acceptance": "旋转、平移、遮挡重现和变焦时，记录覆盖变化、线宽、笔触漂移和关闭对照。"
+    },
+    {
+      "id": "M4", "title": "动态内容与输出", "status": "baseline",
+      "families": ["G08","V01","V02","V03","V04","V05","V06","V07","R05","P05","X01","X02","X03","X04","X05"],
+      "scope": "形变、物理、日照、雾云、水、粒子与体数据。分屏、HDR、2D、UI、视频、XR 与影片输出",
+      "acceptance": "固定 tick 回放角色与碰撞，校验姿态、阴影与运动。输出按设备检查色卡、双眼视差、AOV 和帧序列。"
+    },
+    {
+      "id": "M5", "title": "渲染管线与提交", "status": "baseline",
+      "families": ["R02","R03","R07","G02","L01","L02","L03","L04","X06"],
+      "scope": "Render Graph、设备与驱动兼容、光源和阴影、Forward+、分簇、TBDR 适配、GPU-driven 提交",
+      "acceptance": "固定调度、全灯和 CPU 提交各有独立对照。报告遗漏、溢出、阴影更新、附件流量、间接绘制回退与设备恢复。"
+    },
+    {
+      "id": "M6", "title": "环境、探针与光传输", "status": "focus",
+      "families": ["L05","L06","L07","L08","L09","L10"],
+      "scope": "IBL、烘焙、漫反射与反射探针、AO、SSR、动态 GI、网格积分与光追",
+      "acceptance": "恒定环境、跨门暗室、移动灯与离屏镜面分项读回。核对角度误差、漏光、收敛、屏幕外回退和命中。"
+    },
+    {
+      "id": "M7", "title": "渲染加速与大场景", "status": "planned",
+      "families": ["G03","G04","G05","G06","G07","P02"],
+      "scope": "可见性、LOD、虚拟几何、地形与大坐标、流送、缓存复用、时域升频和光传输加速",
+      "acceptance": "按实际瓶颈逐项开关。同画质比耗时，同耗时比误差。回放森林进城、开门、瞬移和历史重置。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "material_layers", "stage": "M2", "title": "覆盖、厚度和双法线", "depends_on": [],
+      "baseline": "patina", "evidence": ["coat_coverage", "coat_absorption", "dual_normals"], "demo": "同一车体的裸金属、薄漆、划痕和厚漆",
+      "acceptance": "覆盖为零时清漆高光消失，厚度为零时仍有界面高光。单独旋转底层法线。",
+      "fallback": "保留现有单层清漆并报告丢失的参数。"
+    },
+    {
+      "id": "rough_diffuse", "stage": "M2", "title": "EON 与粗糙漫反射", "depends_on": [],
+      "baseline": "clay", "evidence": ["eon"], "demo": "粉笔、陶土和白色漫反射试片",
+      "acceptance": "平滑极限匹配 Lambert，白炉与角度扫描用独立积分对照。",
+      "fallback": "Lambert"
+    },
+    {
+      "id": "special_surfaces", "stage": "M2", "title": "纤维、皮肤、薄片与介质", "depends_on": ["material_layers"],
+      "baseline": "amber", "evidence": ["thin_transmission","skin","hair","cornea","nested_dielectric","projected_decals","alpha_layers"], "demo": "厚薄阶梯、发束、眼球、织物和嵌套玻璃",
+      "acceptance": "区分表面扩散、内部传输与界面反射。每类保留具名参数和逐项关闭读回。",
+      "fallback": "保留原不透明着色，拒绝无法解释的介质组合。"
+    },
+    {
+      "id": "illustration", "stage": "M3", "title": "艺术控制和笔触连续性", "depends_on": [],
+      "baseline": "passage", "evidence": ["stroke_history"], "demo": "小艇穿过前景栅栏并重新出现",
+      "acceptance": "报告静止覆盖、有效重投影样本占比、线宽跳变及漂移。",
+      "fallback": "当前帧的色阶和几何描边。"
+    },
+    {
+      "id": "motion_output", "stage": "M4", "title": "形变、物理回放与成像输出", "depends_on": [],
+      "baseline": "crossing", "evidence": ["stride_pose","scarf_cloth","impact_particles","contact_break","seascape","shot_sequence","frame_compositor"], "demo": "角色过桥、碰撞、粒子与双视图输出",
+      "acceptance": "相同物理输入以 30、60、120 Hz 显示，核对 tick、姿态、速度和输出色卡。",
+      "fallback": "单视图 SDR，保留固定步模拟。"
+    },
+    {
+      "id": "gpu_driver", "stage": "M5", "title": "RHI 与 GPU Driver 兼容", "depends_on": [],
+      "baseline": "studio", "demo": "低限制设备、可选能力关闭和设备重建",
+      "acceptance": "区分适配器可用、设备启用与场景实测。重建设备后重放原始配置。",
+      "fallback": "便携特性集或明确的设备错误。",
+      "evidence": ["gpu_driver"]
+    },
+    {
+      "id": "render_graph", "stage": "M5", "title": "Render Graph", "depends_on": ["gpu_driver"],
+      "baseline": "wax", "demo": "组合镜像、扩散、描边独立变体及像素读回",
+      "acceptance": "固定调度与图调度线性输出等价，环、缺生产者、非法反馈均失败，导出首末使用通道。",
+      "fallback": "保留固定调度。",
+      "evidence": ["render_graph"]
+    },
+    {
+      "id": "all_lights", "stage": "M5", "title": "穷举多光源和阴影参照", "depends_on": ["render_graph"],
+      "baseline": "arcade", "demo": "穿门与关灯，点光、聚光、方向光和投影边界",
+      "acceptance": "单灯衰减、叠加和阴影分别测量，非线性操作在求和之后。",
+      "fallback": "超出资源限制时显式返回错误。",
+      "evidence": ["all_lights"]
+    },
+    {
+      "id": "forward_plus", "stage": "M5", "title": "Forward+ 与 Clustered Forward", "depends_on": ["all_lights"],
+      "baseline": "arcade", "demo": "0、1、64、256、1024 盏局部灯，含长走廊和透明层",
+      "acceptance": "对照全灯，保守列表漏灯为零。强制溢出并记录回退、列表分位数及线性误差。",
+      "fallback": "受影响分区穷举局部灯。",
+      "evidence": ["forward_plus"]
+    },
+    {
+      "id": "tbdr", "stage": "M5", "title": "TBDR 附件与通道策略", "depends_on": ["render_graph"],
+      "baseline": "ink", "demo": "4× MSAA、引导图、跨像素过滤及不同保存策略",
+      "acceptance": "在目标设备核对颜色、深度、解析、访存计数和持续负载，估算与硬件计数分列。",
+      "fallback": "显式保存与采样的可移植通道。",
+      "evidence": ["tbdr"]
+    },
+    {
+      "id": "gpu_driven", "stage": "M5", "title": "GPU-driven 绘制提交", "depends_on": ["render_graph","gpu_driver"],
+      "baseline": "sweep", "demo": "实例计数为零、满容量、溢出和负缩放的网格组",
+      "acceptance": "先提交全部实例，与 CPU 路径逐项比较实例 ID、材质、深度和图像。",
+      "fallback": "CPU 直接实例绘制。",
+      "evidence": ["gpu_driven"]
+    },
+    {
+      "id": "ibl", "stage": "M6", "title": "HDR IBL", "depends_on": ["render_graph"],
+      "baseline": "alloy", "demo": "恒定环境、单亮斑、旋转 HDR、漫反射与镜面球阵",
+      "acceptance": "对照数值积分，分开检查方向、尺度、粗糙度及能量补偿。",
+      "fallback": "现有程序棚灯，标记环境资源不可用。"
+    },
+    {
+      "id": "light_probe", "stage": "M6", "title": "Light Probe 与烘焙辐照度", "depends_on": ["ibl"],
+      "baseline": "kinetic", "demo": "明暗两室、薄墙、移动物体与探针缺页",
+      "acceptance": "测暗室漏光、过门连续性、无效权重和缺页后的恢复。",
+      "fallback": "有效邻域或全局漫反射环境。"
+    },
+    {
+      "id": "reflection_probe", "stage": "M6", "title": "局部镜面探针与屏幕反射", "depends_on": ["ibl"],
+      "baseline": "mirror", "demo": "离屏亮物体、相交房间和不同粗糙度",
+      "acceptance": "检查视差、接缝和屏幕命中失效过渡，防止重复计光。",
+      "fallback": "局部镜面探针或全局预滤环境。"
+    },
+    {
+      "id": "transport", "stage": "M6", "title": "网格光追参照与动态 GI", "depends_on": ["light_probe","reflection_probe"],
+      "baseline": "studio", "demo": "小窗、薄墙、移动灯与逐三角形参照",
+      "acceptance": "报告命中误差、能量偏差、关灯后达到目标变化 90% 的帧数。",
+      "fallback": "静态探针、烘焙与已验证的直接光。"
+    },
+    {
+      "id": "visibility", "stage": "M7", "title": "视锥、HZB、LOD 与实例压缩", "depends_on": ["gpu_driven"],
+      "baseline": "sweep", "demo": "动态门、快速转向、相机瞬移与遮挡解除",
+      "acceptance": "关闭剔除作同帧对照，漏绘为零，单列构建深度金字塔与剔除耗时。",
+      "fallback": "保守可见或关闭剔除。"
+    },
+    {
+      "id": "residency", "stage": "M7", "title": "流送、虚拟化与缓存", "depends_on": ["visibility"],
+      "baseline": "camera", "demo": "森林进城，限制纹理、网格和阴影页预算",
+      "acceptance": "记录缺页、替代层级、冷热卡顿、上传量及驻留峰值。",
+      "fallback": "常驻粗级或代理。"
+    },
+    {
+      "id": "reconstruction", "stage": "M7", "title": "时域重建与着色率", "depends_on": ["motion_output","tbdr"],
+      "baseline": "velvet", "demo": "细织物、发丝、细栅栏与突然切镜",
+      "acceptance": "固定输出尺寸比较闪烁、重影、历史拒绝与省下的 GPU 时间。",
+      "fallback": "固定尺寸与空间抗锯齿。"
+    },
+    {
+      "id": "ray_acceleration", "stage": "M7", "title": "BVH、混合查询和光照重采样", "depends_on": ["transport"],
+      "baseline": "studio", "demo": "遮挡细节、离屏反射、移动光源与动态几何",
+      "acceptance": "分开测加速结构构建、更新和遍历。对照穷举命中及等时多种子误差。",
+      "fallback": "小样本穷举或静态探针。"
+    }
+  ]
+}

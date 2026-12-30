@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "lacquer",
+  "title": "流线车漆",
+  "description": "旋转观察清漆长条高光和底层金属闪片。放大前翼子板，分别改变粗糙度和闪片密度。",
+  "physics": false,
+  "model": "lacquer.glb",
+  "finishes": [
+    {
+      "name": "candy",
+      "coat": 1,
+      "coat_roughness": 0.106,
+      "flakes": 0.33,
+      "flake_density": 320
+    }
+  ],
+  "camera": {
+    "target": [
+      -0.19,
+      0.79,
+      0.08
+    ],
+    "yaw": -0.64,
+    "pitch": 0.27,
+    "distance": 6.89,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -0.56,
+      1.0,
+      0.41
+    ],
+    "intensity": 5.2,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.57,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.058,
+            0.063,
+            0.078
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

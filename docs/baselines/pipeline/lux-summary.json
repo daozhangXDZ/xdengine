@@ -1,0 +1,275 @@
+{
+  "device": {
+    "adapter_limits": {
+      "attributes": 31,
+      "bindings": 65535,
+      "max_dimension": 16384,
+      "storage_bytes": 4294967295,
+      "workgroups": 65535
+    },
+    "backend": "Metal",
+    "depth32float_x4": true,
+    "device_limits": {
+      "attributes": 16,
+      "bindings": 1000,
+      "max_dimension": 8192,
+      "storage_bytes": 134217728,
+      "workgroups": 65535
+    },
+    "driver": null,
+    "driver_info": null,
+    "generation": 1,
+    "indirect_first_instance": {
+      "available": true,
+      "enabled": false,
+      "requested": false
+    },
+    "lost": false,
+    "name": "Apple M4 Pro",
+    "ray_query": {
+      "available": false,
+      "enabled": false,
+      "requested": false
+    },
+    "rgba16float_x4": true,
+    "timestamps": {
+      "available": true,
+      "enabled": true,
+      "requested": true
+    }
+  },
+  "mode": "orbit",
+  "width": 960,
+  "height": 600,
+  "warmup": 300,
+  "frames": 1800,
+  "gpu_main_ms": {
+    "p50": 2.771083,
+    "p95": 3.698666,
+    "rejected": 0,
+    "valid": 1800
+  },
+  "host_frame_wait_ms": {
+    "studio-before": {
+      "median_p95": 2.95204,
+      "runs": [
+        {
+          "p50": 2.93271,
+          "p95": 3.33304,
+          "p99": 4.52262,
+          "worst_ms": 19.339792000000003,
+          "worst_index": 1783
+        },
+        {
+          "p50": 1.53771,
+          "p95": 2.88621,
+          "p99": 4.11779,
+          "worst_ms": 8.517166,
+          "worst_index": 623
+        },
+        {
+          "p50": 1.54517,
+          "p95": 2.95204,
+          "p99": 4.1985,
+          "worst_ms": 5.995541,
+          "worst_index": 764
+        }
+      ]
+    },
+    "studio": {
+      "median_p95": 2.80079,
+      "runs": [
+        {
+          "p50": 1.39733,
+          "p95": 2.80079,
+          "p99": 3.262,
+          "worst_ms": 9.054333,
+          "worst_index": 469
+        },
+        {
+          "p50": 1.4185,
+          "p95": 2.63112,
+          "p99": 3.10025,
+          "worst_ms": 17.239792,
+          "worst_index": 1153
+        },
+        {
+          "p50": 1.47021,
+          "p95": 2.90938,
+          "p99": 4.17087,
+          "worst_ms": 7.776708999999999,
+          "worst_index": 1743
+        }
+      ]
+    },
+    "arcade-all": {
+      "median_p95": 4.73633,
+      "runs": [
+        {
+          "p50": 3.87079,
+          "p95": 4.30296,
+          "p99": 5.46567,
+          "worst_ms": 7.312250000000001,
+          "worst_index": 1123
+        },
+        {
+          "p50": 3.91417,
+          "p95": 5.25258,
+          "p99": 6.46804,
+          "worst_ms": 27.887833,
+          "worst_index": 1399
+        },
+        {
+          "p50": 3.88912,
+          "p95": 4.73633,
+          "p99": 5.56937,
+          "worst_ms": 15.280959000000001,
+          "worst_index": 316
+        }
+      ]
+    },
+    "arcade-tiled": {
+      "median_p95": 5.41025,
+      "runs": [
+        {
+          "p50": 4.01646,
+          "p95": 5.41025,
+          "p99": 5.64992,
+          "worst_ms": 7.07875,
+          "worst_index": 226
+        },
+        {
+          "p50": 2.72329,
+          "p95": 4.18504,
+          "p99": 4.90813,
+          "worst_ms": 5.50025,
+          "worst_index": 598
+        },
+        {
+          "p50": 3.95646,
+          "p95": 5.43738,
+          "p99": 6.11692,
+          "worst_ms": 10.881625000000001,
+          "worst_index": 268
+        }
+      ]
+    },
+    "arcade-clustered": {
+      "median_p95": 5.43017,
+      "runs": [
+        {
+          "p50": 3.99671,
+          "p95": 5.43017,
+          "p99": 5.63554,
+          "worst_ms": 7.262167,
+          "worst_index": 1522
+        },
+        {
+          "p50": 4.14079,
+          "p95": 5.45833,
+          "p99": 6.70358,
+          "worst_ms": 12.026083999999999,
+          "worst_index": 1139
+        },
+        {
+          "p50": 3.96246,
+          "p95": 4.72196,
+          "p99": 5.59125,
+          "worst_ms": 7.0535,
+          "worst_index": 1527
+        }
+      ]
+    },
+    "arcade-uncached": {
+      "median_p95": 5.91692,
+      "runs": [
+        {
+          "p50": 4.28271,
+          "p95": 5.91692,
+          "p99": 7.06792,
+          "worst_ms": 10.601584,
+          "worst_index": 1559
+        },
+        {
+          "p50": 4.30196,
+          "p95": 6.13971,
+          "p99": 8.29329,
+          "worst_ms": 13.482542,
+          "worst_index": 990
+        },
+        {
+          "p50": 4.44733,
+          "p95": 5.90267,
+          "p99": 7.02671,
+          "worst_ms": 15.086791999999999,
+          "worst_index": 1192
+        }
+      ]
+    }
+  },
+  "timed_track": {
+    "bench": {
+      "frames": 1800,
+      "metric": "host_frame_wait_ms",
+      "mode": "orbit",
+      "p50": 4.23125,
+      "p95": 5.616667,
+      "p99": 6.035291,
+      "warmup": 300
+    },
+    "device": {
+      "adapter_limits": {
+        "attributes": 31,
+        "bindings": 65535,
+        "max_dimension": 16384,
+        "storage_bytes": 4294967295,
+        "workgroups": 65535
+      },
+      "backend": "Metal",
+      "depth32float_x4": true,
+      "device_limits": {
+        "attributes": 16,
+        "bindings": 1000,
+        "max_dimension": 8192,
+        "storage_bytes": 134217728,
+        "workgroups": 65535
+      },
+      "driver": null,
+      "driver_info": null,
+      "generation": 1,
+      "indirect_first_instance": {
+        "available": true,
+        "enabled": false,
+        "requested": false
+      },
+      "lost": false,
+      "name": "Apple M4 Pro",
+      "ray_query": {
+        "available": false,
+        "enabled": false,
+        "requested": false
+      },
+      "rgba16float_x4": true,
+      "timestamps": {
+        "available": true,
+        "enabled": true,
+        "requested": true
+      }
+    },
+    "startup_ms": {
+      "device": 19.646917,
+      "first_frame_wait": 16.419084,
+      "session": 11.263874999999999
+    },
+    "host_wait_ms": {
+      "p50": 3.836125,
+      "p95": 5.1183749999999995,
+      "p99": 5.204292
+    },
+    "host_submit_ms": {
+      "p50": 0.412166,
+      "p95": 0.681875,
+      "p99": 1.112917
+    }
+  }
+}

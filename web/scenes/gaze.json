@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "gaze",
+  "title": "虹膜微距",
+  "description": "绕眼睑轻转，比较凸面反光和虹膜视差。切换瞳孔直径、表皮色素和眉睫吸收，或单独关闭一层。模型只包含眼周局部。",
+  "physics": false,
+  "model": "gaze.glb",
+  "camera": {
+    "target": [0.0004, 0.0008, -0.001],
+    "yaw": 0.105,
+    "pitch": 0.02,
+    "distance": 0.066,
+    "fov_y_degrees": 17.4
+  },
+  "lighting": {
+    "sun": [-1.15, 0.86, 0.91],
+    "intensity": 6.3,
+    "background": [0.013, 0.009, 0.008],
+    "shadow_extent": 0.2
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -1.06,
+    "samples": 128,
+    "smooth": true
+  },
+  "finishes": [
+    {
+      "name": "eyelids",
+      "ior": 1.4,
+      "subsurface": 0.7,
+      "diffusion_mm": [0.36, 0.15, 0.08],
+      "skin": {"weight": 1, "melanin": 0.07, "epidermis_mm": 0.06, "oil": 0.22, "oil_roughness": 0.32}
+    },
+    {
+      "name": "lashes",
+      "ior": 1.55,
+      "rotation": 0,
+      "hair": {
+        "weight": 1, "diameter_um": 75, "tilt_degrees": 2, "radial_roughness": 0.36,
+        "absorption_per_mm": [39, 54, 75], "r_tt_trt": [1, 1, 1]
+      }
+    },
+    {
+      "name": "iris",
+      "ior": 1.376,
+      "cornea": {"weight": 1, "pupil_mm": 3.6, "iris_depth_mm": 3.6}
+    }
+  ],
+  "geometry": {"spheres": [], "blocks": []}
+}

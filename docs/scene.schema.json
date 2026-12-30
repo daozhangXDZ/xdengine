@@ -1,0 +1,1766 @@
+{
+  "$defs": {
+    "Block": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "half_size": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "material": {
+          "$ref": "#/$defs/Material"
+        }
+      },
+      "required": [
+        "center",
+        "half_size",
+        "material"
+      ],
+      "type": "object"
+    },
+    "Camera": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "format": "float",
+          "maximum": 10000.0,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "fov_y_degrees": {
+          "format": "float",
+          "maximum": 120.0,
+          "minimum": 10.0,
+          "type": "number"
+        },
+        "pitch": {
+          "description": "Radians above the horizontal plane.",
+          "format": "float",
+          "maximum": 1.54,
+          "minimum": -1.54,
+          "type": "number"
+        },
+        "target": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "yaw": {
+          "description": "Radians around world Y.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "target",
+        "yaw",
+        "pitch",
+        "distance",
+        "fov_y_degrees"
+      ],
+      "type": "object"
+    },
+    "Channel": {
+      "enum": [
+        "beauty",
+        "direct",
+        "albedo",
+        "normal",
+        "roughness",
+        "depth",
+        "coat_normal",
+        "coverage",
+        "thickness",
+        "diffuse_furnace",
+        "object_id",
+        "motion",
+        "depth_meters",
+        "reprojection",
+        "light_count",
+        "local_visibility",
+        "local_lux"
+      ],
+      "type": "string"
+    },
+    "Cone": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "inner_deg": {
+          "format": "float",
+          "maximum": 85.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "outer_deg": {
+          "format": "float",
+          "maximum": 85.0,
+          "minimum": 0.5,
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "inner_deg",
+        "outer_deg"
+      ],
+      "type": "object"
+    },
+    "Cornea": {
+      "additionalProperties": false,
+      "properties": {
+        "iris_depth_mm": {
+          "description": "Measured from the anterior vertex.",
+          "format": "float",
+          "maximum": 4.5,
+          "minimum": 3.0,
+          "type": "number"
+        },
+        "pupil_mm": {
+          "description": "Diameter on the iris plane.",
+          "format": "float",
+          "maximum": 8.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "weight": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "weight",
+        "pupil_mm",
+        "iris_depth_mm"
+      ],
+      "type": "object"
+    },
+    "Decal": {
+      "additionalProperties": false,
+      "properties": {
+        "base_color": {
+          "items": {
+            "format": "float",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "center": {
+          "description": "Projector centre relative to the target's centre in metres.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "half_size": {
+          "items": {
+            "format": "float",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "mask": {
+          "$ref": "#/$defs/DecalMask"
+        },
+        "metallic": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "normal": {
+          "description": "Outward direction of the surface receiving the projection.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "normal_slope": {
+          "description": "Tangent slopes along the projector's right and up directions.",
+          "items": {
+            "format": "float",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "opacity": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "roughness": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/Receiver"
+        },
+        "up": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "target",
+        "center",
+        "normal",
+        "up",
+        "half_size",
+        "mask",
+        "opacity"
+      ],
+      "type": "object"
+    },
+    "DecalMask": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "const": "rectangle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shape"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "const": "disc",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shape"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "const": "ring",
+              "type": "string"
+            },
+            "width": {
+              "description": "Fraction of projected radius.",
+              "format": "float",
+              "maximum": 1.0,
+              "minimum": 0.001,
+              "type": "number"
+            }
+          },
+          "required": [
+            "shape",
+            "width"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "format": "uint16",
+              "maximum": 256,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "shape": {
+              "const": "stripes",
+              "type": "string"
+            },
+            "width": {
+              "description": "Fraction of each period covered by ink.",
+              "format": "float",
+              "maximum": 1.0,
+              "minimum": 0.001,
+              "type": "number"
+            }
+          },
+          "required": [
+            "shape",
+            "count",
+            "width"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "format": "uint16",
+              "maximum": 256,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "shape": {
+              "const": "ticks",
+              "type": "string"
+            },
+            "width": {
+              "description": "Fraction of each angular period covered by ink.",
+              "format": "float",
+              "maximum": 1.0,
+              "minimum": 0.001,
+              "type": "number"
+            }
+          },
+          "required": [
+            "shape",
+            "count",
+            "width"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "absorption_per_m": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "cloud_cover": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "cloud_steps": {
+          "description": "Zero skips volume integration.",
+          "format": "uint32",
+          "maximum": 32,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fog_per_m": {
+          "format": "float",
+          "maximum": 0.5,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "sea_level_m": {
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": -1000.0,
+          "type": "number"
+        },
+        "time_s": {
+          "format": "float",
+          "maximum": 86400.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "water": {
+          "type": "boolean"
+        },
+        "wave_strength": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_s",
+        "cloud_cover",
+        "fog_per_m",
+        "sea_level_m",
+        "wave_strength",
+        "absorption_per_m",
+        "water",
+        "cloud_steps"
+      ],
+      "type": "object"
+    },
+    "Finish": {
+      "additionalProperties": false,
+      "properties": {
+        "anisotropy": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "coat": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "coat_roughness": {
+          "default": 0.14000000059604645,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "cornea": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cornea"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Spherical corneal cap and embedded iris map, with all lengths in mm."
+        },
+        "diffuse_roughness": {
+          "default": 0.0,
+          "description": "EON diffuse roughness, independent of GGX roughness. Zero is Lambert.",
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "diffusion_mm": {
+          "default": [
+            1.0,
+            0.5,
+            0.25
+          ],
+          "description": "RGB diffusion lengths in mm. Not mean free paths.",
+          "items": {
+            "format": "float",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "film_ior": {
+          "default": 1.350000023841858,
+          "format": "float",
+          "maximum": 3.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "film_nm": {
+          "default": 400.0,
+          "description": "Physical film thickness, nanometres.",
+          "format": "float",
+          "maximum": 2000.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "flake_density": {
+          "default": 180.0,
+          "description": "Flake cells across a unit UV interval.",
+          "format": "float",
+          "maximum": 4096.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "flakes": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "hair": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hair"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tangent-aligned circular fibres with R, TT and TRT paths."
+        },
+        "ior": {
+          "default": 1.5,
+          "format": "float",
+          "maximum": 3.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "iridescence": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "mirror": {
+          "default": 0.0,
+          "description": "Reflection weight for a horizontal block top, one plane per scene.",
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "name": {
+          "description": "Matches a GLB material name. Procedural materials refer to the array index.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "rotation": {
+          "default": 0.0,
+          "description": "Rotation from the UV tangent, radians.",
+          "format": "float",
+          "maximum": 6.284,
+          "minimum": -6.284,
+          "type": "number"
+        },
+        "sheen": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "items": {
+            "format": "float",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "sheen_roughness": {
+          "default": 0.550000011920929,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "skin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Skin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Absorbing epidermis above the base diffuse profile and two surface lobes."
+        },
+        "subsurface": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "thin_transmission": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThinTransmission"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Directional backlighting through a single dielectric sheet."
+        },
+        "threads": {
+          "default": 90.0,
+          "format": "float",
+          "maximum": 4096.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "varnish": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Varnish"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Opt into an absorbing dielectric above the base. Coat becomes area coverage."
+        },
+        "weave": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "Hair": {
+      "additionalProperties": false,
+      "properties": {
+        "absorption_per_mm": {
+          "items": {
+            "format": "float",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "diameter_um": {
+          "format": "float",
+          "maximum": 500.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "r_tt_trt": {
+          "description": "Amplitude multipliers for reflection, transmission and one internal bounce.",
+          "items": {
+            "format": "float",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "radial_roughness": {
+          "format": "float",
+          "maximum": 0.65,
+          "minimum": 0.15,
+          "type": "number"
+        },
+        "tilt_degrees": {
+          "format": "float",
+          "maximum": 10.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "weight": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "weight",
+        "diameter_um",
+        "absorption_per_mm",
+        "tilt_degrees",
+        "radial_roughness",
+        "r_tt_trt"
+      ],
+      "type": "object"
+    },
+    "LightMode": {
+      "enum": [
+        "all",
+        "tiled",
+        "clustered"
+      ],
+      "type": "string"
+    },
+    "Lighting": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "intensity": {
+          "format": "float",
+          "maximum": 30.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "local": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LocalLight"
+          },
+          "maxItems": 1024,
+          "type": "array"
+        },
+        "shadow_extent": {
+          "description": "Half-width of the orthographic shadow camera around the target, in metres.",
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "sun": {
+          "description": "Unitless direction towards the key light.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "sun",
+        "intensity",
+        "background",
+        "shadow_extent"
+      ],
+      "type": "object"
+    },
+    "LocalLight": {
+      "additionalProperties": false,
+      "properties": {
+        "candela": {
+          "format": "float",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "color": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "position": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "range_m": {
+          "format": "float",
+          "maximum": 10000.0,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "shadow": {
+          "default": false,
+          "type": "boolean"
+        },
+        "spot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "color",
+        "candela",
+        "range_m"
+      ],
+      "type": "object"
+    },
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "base_color": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "finish": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "metallic": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "roughness": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "base_color",
+        "roughness",
+        "metallic"
+      ],
+      "type": "object"
+    },
+    "Medium": {
+      "additionalProperties": false,
+      "properties": {
+        "absorption_per_m": {
+          "description": "Linear RGB absorption coefficient in inverse metres.",
+          "items": {
+            "format": "float",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "ior": {
+          "description": "Relative to the surrounding air, including for nested volumes.",
+          "format": "float",
+          "maximum": 2.5,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "target": {
+          "$ref": "#/$defs/Receiver"
+        }
+      },
+      "required": [
+        "target",
+        "ior",
+        "absorption_per_m"
+      ],
+      "type": "object"
+    },
+    "Motion": {
+      "additionalProperties": false,
+      "properties": {
+        "breakable": {
+          "description": "Thin upright block split in Y and Z if the ball exceeds the impulse threshold.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cloth": {
+          "type": "boolean"
+        },
+        "deck": {
+          "description": "Walk along +X on this block's upper face, centred about its midpoint.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fracture_impulse": {
+          "description": "Normal impulse in newton seconds.",
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": 0.01,
+          "type": "number"
+        },
+        "particles": {
+          "description": "Maximum simultaneous impact particles, zero disables their allocation.",
+          "format": "uint",
+          "maximum": 96,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "seed": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "step_ticks": {
+          "format": "uint32",
+          "maximum": 90,
+          "minimum": 36,
+          "type": "integer"
+        },
+        "stride_m": {
+          "description": "Distance travelled per step in metres.",
+          "format": "float",
+          "maximum": 0.6,
+          "minimum": 0.35,
+          "type": "number"
+        },
+        "wind_mps": {
+          "description": "Headwind speed relative to the deck.",
+          "format": "float",
+          "maximum": 16.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "deck",
+        "breakable",
+        "step_ticks",
+        "stride_m",
+        "fracture_impulse",
+        "particles",
+        "seed",
+        "cloth",
+        "wind_mps"
+      ],
+      "type": "object"
+    },
+    "OpticalProbe": {
+      "enum": [
+        "none",
+        "fresnel",
+        "direction",
+        "transmittance",
+        "coverage"
+      ],
+      "type": "string"
+    },
+    "Optics": {
+      "additionalProperties": false,
+      "properties": {
+        "absorption": {
+          "type": "boolean"
+        },
+        "constant_environment": {
+          "description": "Optional controlled environment. None keeps the studio sky and softboxes.",
+          "items": {
+            "format": "float",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "decals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Decal"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "decals_enabled": {
+          "type": "boolean"
+        },
+        "interface_limit": {
+          "format": "uint32",
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "media": {
+          "items": {
+            "$ref": "#/$defs/Medium"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "probe": {
+          "$ref": "#/$defs/OpticalProbe",
+          "default": "none"
+        },
+        "radiance_clamp": {
+          "description": "Zero keeps full HDR radiance. Nonzero limits each sample before accumulation.",
+          "format": "float",
+          "maximum": 10000.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "refraction": {
+          "type": "boolean"
+        },
+        "shadow_mode": {
+          "$ref": "#/$defs/ShadowMode",
+          "default": "caustics"
+        },
+        "sun_radius_degrees": {
+          "description": "Angular radius of the directional light in degrees.",
+          "format": "float",
+          "maximum": 30.0,
+          "minimum": 0.1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "refraction",
+        "absorption",
+        "decals_enabled",
+        "interface_limit",
+        "sun_radius_degrees",
+        "radiance_clamp",
+        "media"
+      ],
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "alpha_layers": {
+          "default": true,
+          "type": "boolean"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Environment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exposure": {
+          "format": "float",
+          "maximum": 4.0,
+          "minimum": -4.0,
+          "type": "number"
+        },
+        "eye_offset_m": {
+          "default": 0.0,
+          "description": "Off-axis parallel cameras converge at the orbit target.",
+          "format": "float",
+          "maximum": 0.1,
+          "minimum": -0.1,
+          "type": "number"
+        },
+        "finishes": {
+          "default": true,
+          "type": "boolean"
+        },
+        "height": {
+          "format": "uint32",
+          "maximum": 4096,
+          "minimum": 16,
+          "type": "integer"
+        },
+        "path": {
+          "$ref": "#/$defs/Path"
+        },
+        "pipeline": {
+          "$ref": "#/$defs/PipelineOptions",
+          "default": {
+            "ambient_scale": 1.0,
+            "cache_shadows": true,
+            "capacity": 32,
+            "cluster_far_m": 100.0,
+            "hide_instances": false,
+            "indirect_capacity": 65536,
+            "lights": "all",
+            "local_shadows": true,
+            "schedule": "fixed",
+            "slices": 12,
+            "store": "discard",
+            "submission": "direct",
+            "tile": 16
+          }
+        },
+        "samples": {
+          "format": "uint32",
+          "maximum": 512,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "shading": {
+          "$ref": "#/$defs/Shading",
+          "default": {
+            "model": "standard"
+          }
+        },
+        "smooth": {
+          "type": "boolean"
+        },
+        "stroke_history": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 0.9,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "width": {
+          "format": "uint32",
+          "maximum": 4096,
+          "minimum": 16,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "channel",
+        "width",
+        "height",
+        "exposure",
+        "samples",
+        "smooth"
+      ],
+      "type": "object"
+    },
+    "Path": {
+      "enum": [
+        "forward",
+        "reference"
+      ],
+      "type": "string"
+    },
+    "PipelineOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "ambient_scale": {
+          "default": 1.0,
+          "format": "float",
+          "maximum": 10.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "cache_shadows": {
+          "default": true,
+          "type": "boolean"
+        },
+        "capacity": {
+          "default": 32,
+          "format": "uint32",
+          "maximum": 128,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cluster_far_m": {
+          "default": 100.0,
+          "format": "float",
+          "maximum": 10000.0,
+          "minimum": 1.0,
+          "type": "number"
+        },
+        "hide_instances": {
+          "default": false,
+          "description": "All-hidden control for testing zero-count submission.",
+          "type": "boolean"
+        },
+        "indirect_capacity": {
+          "default": 65536,
+          "format": "uint32",
+          "maximum": 65536,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lights": {
+          "$ref": "#/$defs/LightMode",
+          "default": "all"
+        },
+        "local_shadows": {
+          "default": true,
+          "type": "boolean"
+        },
+        "schedule": {
+          "$ref": "#/$defs/Schedule",
+          "default": "fixed"
+        },
+        "slices": {
+          "default": 12,
+          "format": "uint32",
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "store": {
+          "$ref": "#/$defs/StorePolicy",
+          "default": "discard"
+        },
+        "submission": {
+          "$ref": "#/$defs/Submission",
+          "default": "direct"
+        },
+        "tile": {
+          "default": 16,
+          "format": "uint32",
+          "maximum": 32,
+          "minimum": 8,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Receiver": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "sphere": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sphere"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "block": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "block"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scene": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "type": "array"
+        },
+        "spheres": {
+          "items": {
+            "$ref": "#/$defs/Sphere"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "spheres",
+        "blocks"
+      ],
+      "type": "object"
+    },
+    "Schedule": {
+      "enum": [
+        "fixed",
+        "graph"
+      ],
+      "type": "string"
+    },
+    "Shading": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "const": "standard",
+              "type": "string"
+            }
+          },
+          "required": [
+            "model"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "furnace": {
+              "description": "Unit radiance from all directions, excluding the sun and occlusion (beauty only).",
+              "type": "boolean"
+            },
+            "model": {
+              "const": "ggx",
+              "type": "string"
+            },
+            "multiple_scattering": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "model",
+            "multiple_scattering",
+            "furnace"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bands": {
+              "format": "uint8",
+              "maximum": 8,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "cool": {
+              "items": {
+                "format": "float",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "hatch": {
+              "format": "float",
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "hatch_scale": {
+              "description": "Cycles per object-space unit.",
+              "format": "float",
+              "maximum": 512.0,
+              "minimum": 1.0,
+              "type": "number"
+            },
+            "ink": {
+              "items": {
+                "format": "float",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "ink_width": {
+              "description": "Contour sampling radius in render pixels. Zero disables ink.",
+              "format": "float",
+              "maximum": 4.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "model": {
+              "const": "illustration",
+              "type": "string"
+            },
+            "tone": {
+              "$ref": "#/$defs/Tone"
+            },
+            "warm": {
+              "items": {
+                "format": "float",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "model",
+            "tone",
+            "bands",
+            "ink_width",
+            "hatch",
+            "hatch_scale",
+            "cool",
+            "warm",
+            "ink"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ShadowMode": {
+      "oneOf": [
+        {
+          "const": "caustics",
+          "description": "Follow specular chains to the finite sun cone.",
+          "type": "string"
+        },
+        {
+          "const": "straight",
+          "description": "Straight shadow ray with interface and volume attenuation.",
+          "type": "string"
+        }
+      ]
+    },
+    "Skin": {
+      "additionalProperties": false,
+      "properties": {
+        "epidermis_mm": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "melanin": {
+          "description": "Melanosome volume fraction, independent of the dermal base color.",
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "oil": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "oil_roughness": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "weight": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "weight",
+        "melanin",
+        "epidermis_mm",
+        "oil",
+        "oil_roughness"
+      ],
+      "type": "object"
+    },
+    "Sphere": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "material": {
+          "$ref": "#/$defs/Material"
+        },
+        "radius": {
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": 0.001,
+          "type": "number"
+        }
+      },
+      "required": [
+        "center",
+        "radius",
+        "material"
+      ],
+      "type": "object"
+    },
+    "StorePolicy": {
+      "enum": [
+        "discard",
+        "retain"
+      ],
+      "type": "string"
+    },
+    "Submission": {
+      "enum": [
+        "direct",
+        "indirect"
+      ],
+      "type": "string"
+    },
+    "ThinTransmission": {
+      "additionalProperties": false,
+      "properties": {
+        "extinction_per_mm": {
+          "items": {
+            "format": "float",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "thickness_mm": {
+          "description": "Authored optical thickness, independent of proxy geometry.",
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "weight": {
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "weight",
+        "thickness_mm",
+        "extinction_per_mm"
+      ],
+      "type": "object"
+    },
+    "Tone": {
+      "enum": [
+        "cel",
+        "gooch"
+      ],
+      "type": "string"
+    },
+    "Varnish": {
+      "additionalProperties": false,
+      "properties": {
+        "absorption_per_mm": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "items": {
+            "format": "float",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "base_rotation": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 6.284,
+          "minimum": -6.284,
+          "type": "number"
+        },
+        "base_scale": {
+          "default": 1.0,
+          "format": "float",
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "map_strength": {
+          "default": 1.0,
+          "format": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "normal_scale": {
+          "default": 1.0,
+          "format": "float",
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "rotation": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 6.284,
+          "minimum": -6.284,
+          "type": "number"
+        },
+        "texture": {
+          "default": null,
+          "description": "GLB images[] index, linear RG = tangent XY, B = coverage, A = thickness.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "thickness_um": {
+          "default": 0.0,
+          "format": "float",
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "camera": {
+      "$ref": "#/$defs/Camera"
+    },
+    "description": {
+      "type": "string"
+    },
+    "finishes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Finish"
+      },
+      "maxItems": 256,
+      "type": "array"
+    },
+    "geometry": {
+      "$ref": "#/$defs/Scene"
+    },
+    "id": {
+      "type": "string"
+    },
+    "lighting": {
+      "$ref": "#/$defs/Lighting"
+    },
+    "model": {
+      "description": "An optional adjacent embedded GLB file.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "motion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Motion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional articulated walk with two kinematic feet, cloth and breakable scenery."
+    },
+    "optics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Optics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Static closed media and projected ink, available on the reference path."
+    },
+    "physics": {
+      "description": "Dynamic spheres and fixed boxes. Imported meshes are visual-only.",
+      "type": "boolean"
+    },
+    "render": {
+      "$ref": "#/$defs/Output"
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "title",
+    "description",
+    "camera",
+    "lighting",
+    "render",
+    "physics",
+    "geometry"
+  ],
+  "title": "SceneFile",
+  "type": "object"
+}

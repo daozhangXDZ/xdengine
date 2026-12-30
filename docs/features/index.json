@@ -1,0 +1,696 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "all_lights",
+      "title": "点光、聚光与局部投影",
+      "status": "baseline",
+      "family": "L01",
+      "scene": "arcade",
+      "requirements": "docs/features/all_lights/requirements.md",
+      "design": "docs/features/all_lights/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "task": "all_lights",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "alpha_layers",
+      "title": "GLB 覆盖裁剪和半透明叠色",
+      "status": "experiment",
+      "family": "M05",
+      "scene": "vitrail",
+      "requirements": "docs/features/alpha_layers/requirements.md",
+      "design": "docs/features/alpha_layers/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/imaging.md",
+      "disable": "/render/alpha_layers=false"
+    },
+    {
+      "id": "anisotropy",
+      "title": "切线方向与各向异性高光",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "velvet",
+      "requirements": "docs/features/anisotropy/requirements.md",
+      "design": "docs/features/anisotropy/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/1/anisotropy=0"
+    },
+    {
+      "id": "cel",
+      "title": "插画色阶",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "ink",
+      "requirements": "docs/features/cel/requirements.md",
+      "design": "docs/features/cel/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "illustration",
+      "evidence": "docs/baselines/shading.md",
+      "disable": "/render/shading/tone=\"gooch\""
+    },
+    {
+      "id": "coat",
+      "title": "单层清漆高光",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "lacquer",
+      "requirements": "docs/features/coat/requirements.md",
+      "design": "docs/features/coat/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/coat=0"
+    },
+    {
+      "id": "coat_absorption",
+      "title": "涂层厚度与有色吸收",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "patina",
+      "requirements": "docs/features/coat_absorption/requirements.md",
+      "design": "docs/features/coat_absorption/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "material_layers",
+      "evidence": "docs/baselines/layers.md",
+      "disable": "/finishes/0/varnish/thickness_um=0"
+    },
+    {
+      "id": "coat_coverage",
+      "title": "清漆覆盖与露底",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "patina",
+      "requirements": "docs/features/coat_coverage/requirements.md",
+      "design": "docs/features/coat_coverage/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "material_layers",
+      "evidence": "docs/baselines/layers.md",
+      "disable": "/finishes/0/coat=0"
+    },
+    {
+      "id": "contact_break",
+      "title": "物理接触与挡板碎裂",
+      "status": "baseline",
+      "family": "V07",
+      "scene": "crossing",
+      "requirements": "docs/features/contact_break/requirements.md",
+      "design": "docs/features/contact_break/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/crossing.md"
+    },
+    {
+      "id": "contours",
+      "title": "屏幕空间轮廓线",
+      "status": "experiment",
+      "family": "P04",
+      "scene": "draft",
+      "requirements": "docs/features/contours/requirements.md",
+      "design": "docs/features/contours/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "illustration",
+      "evidence": "docs/baselines/shading.md",
+      "disable": "/render/shading/ink_width=0"
+    },
+    {
+      "id": "cornea",
+      "title": "双界面角膜与虹膜视差",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "gaze",
+      "requirements": "docs/features/cornea/requirements.md",
+      "design": "docs/features/cornea/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/gaze.md",
+      "disable": "/finishes/2/cornea/weight=0"
+    },
+    {
+      "id": "dual_normals",
+      "title": "清漆与金属基底的独立法线",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "patina",
+      "requirements": "docs/features/dual_normals/requirements.md",
+      "design": "docs/features/dual_normals/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "material_layers",
+      "evidence": "docs/baselines/layers.md",
+      "disable": "/finishes/0/varnish/normal_scale=0"
+    },
+    {
+      "id": "eon",
+      "title": "粗糙漫反射与漫射白炉",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "clay",
+      "requirements": "docs/features/eon/requirements.md",
+      "design": "docs/features/eon/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "rough_diffuse",
+      "evidence": "docs/baselines/layers.md",
+      "disable": "/finishes/0/diffuse_roughness=0"
+    },
+    {
+      "id": "fixed_step",
+      "title": "刚体固定步与实例同步",
+      "status": "baseline",
+      "family": "G02",
+      "scene": "kinetic",
+      "requirements": "docs/features/fixed_step/requirements.md",
+      "design": "docs/features/fixed_step/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/m1.md"
+    },
+    {
+      "id": "flakes",
+      "title": "程序金属闪片",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "lacquer",
+      "requirements": "docs/features/flakes/requirements.md",
+      "design": "docs/features/flakes/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/flakes=0"
+    },
+    {
+      "id": "forward_plus",
+      "title": "瓦片与三维分簇照明",
+      "status": "baseline",
+      "family": "L02",
+      "scene": "arcade",
+      "requirements": "docs/features/forward_plus/requirements.md",
+      "design": "docs/features/forward_plus/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "forward_plus",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "frame_compositor",
+      "title": "分屏、字幕与视频回放",
+      "status": "baseline",
+      "family": "X03",
+      "scene": "crossing",
+      "requirements": "docs/features/frame_compositor/requirements.md",
+      "design": "docs/features/frame_compositor/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/imaging.md"
+    },
+    {
+      "id": "ggx_multiple_scattering",
+      "title": "粗糙金属的多次散射补偿",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "alloy",
+      "requirements": "docs/features/ggx_multiple_scattering/requirements.md",
+      "design": "docs/features/ggx_multiple_scattering/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/shading.md",
+      "disable": "/render/shading/multiple_scattering=false"
+    },
+    {
+      "id": "glb_import",
+      "title": "静态 GLB 与材质输入",
+      "status": "baseline",
+      "family": "G01",
+      "scene": "camera",
+      "requirements": "docs/features/glb_import/requirements.md",
+      "design": "docs/features/glb_import/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "evidence": "docs/baselines/m1.md"
+    },
+    {
+      "id": "gooch",
+      "title": "Gooch 冷暖制图",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "draft",
+      "requirements": "docs/features/gooch/requirements.md",
+      "design": "docs/features/gooch/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "illustration",
+      "evidence": "docs/baselines/shading.md",
+      "disable": "/render/shading/tone=\"cel\""
+    },
+    {
+      "id": "gpu_driven",
+      "title": "GPU 实例和间接提交",
+      "status": "baseline",
+      "family": "G02",
+      "scene": "sweep",
+      "requirements": "docs/features/gpu_driven/requirements.md",
+      "design": "docs/features/gpu_driven/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "gpu_driven",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "gpu_driver",
+      "title": "设备协商、故障恢复与时间戳",
+      "status": "baseline",
+      "family": "X06",
+      "scene": "studio",
+      "requirements": "docs/features/gpu_driver/requirements.md",
+      "design": "docs/features/gpu_driver/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "gpu_driver",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "hair",
+      "title": "发束的反射与透射",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "gaze",
+      "requirements": "docs/features/hair/requirements.md",
+      "design": "docs/features/hair/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/gaze.md",
+      "disable": "/finishes/1/hair/weight=0"
+    },
+    {
+      "id": "hatching",
+      "title": "物体空间交叉排线",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "ink",
+      "requirements": "docs/features/hatching/requirements.md",
+      "design": "docs/features/hatching/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "illustration",
+      "evidence": "docs/baselines/shading.md",
+      "disable": "/render/shading/hatch=0"
+    },
+    {
+      "id": "impact_particles",
+      "title": "碰撞粒子与定种子回放",
+      "status": "baseline",
+      "family": "V04",
+      "scene": "crossing",
+      "requirements": "docs/features/impact_particles/requirements.md",
+      "design": "docs/features/impact_particles/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/crossing.md"
+    },
+    {
+      "id": "instancing",
+      "title": "网格实例与参数矩阵",
+      "status": "baseline",
+      "family": "G02",
+      "scene": "sweep",
+      "requirements": "docs/features/instancing/requirements.md",
+      "design": "docs/features/instancing/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/m1.md"
+    },
+    {
+      "id": "ior",
+      "title": "介质折射率与法向反射",
+      "status": "experiment",
+      "family": "M01",
+      "scene": "wax",
+      "requirements": "docs/features/ior/requirements.md",
+      "design": "docs/features/ior/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/ior=1.5"
+    },
+    {
+      "id": "iridescence",
+      "title": "单膜虹彩干涉",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "film",
+      "requirements": "docs/features/iridescence/requirements.md",
+      "design": "docs/features/iridescence/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/iridescence=0"
+    },
+    {
+      "id": "mirror",
+      "title": "水平单跳平面镜",
+      "status": "experiment",
+      "family": "L09",
+      "scene": "mirror",
+      "requirements": "docs/features/mirror/requirements.md",
+      "design": "docs/features/mirror/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/mirror=0"
+    },
+    {
+      "id": "nested_dielectric",
+      "title": "闭合玻璃与嵌套介质",
+      "status": "experiment",
+      "family": "M05",
+      "scene": "orbis",
+      "requirements": "docs/features/nested_dielectric/requirements.md",
+      "design": "docs/features/nested_dielectric/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/optics.md",
+      "disable": "/optics/refraction=false"
+    },
+    {
+      "id": "projected_decals",
+      "title": "分层投影贴花",
+      "status": "experiment",
+      "family": "M06",
+      "scene": "orbis",
+      "requirements": "docs/features/projected_decals/requirements.md",
+      "design": "docs/features/projected_decals/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/optics.md",
+      "disable": "/optics/decals_enabled=false"
+    },
+    {
+      "id": "reference_tracing",
+      "title": "解析场景的渐进参考图",
+      "status": "baseline",
+      "family": "L10",
+      "scene": "studio",
+      "requirements": "docs/features/reference_tracing/requirements.md",
+      "design": "docs/features/reference_tracing/design.md",
+      "acceptance": [
+        "AC-3",
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/m0.md"
+    },
+    {
+      "id": "render_graph",
+      "title": "帧图调度与资源寿命",
+      "status": "baseline",
+      "family": "R02",
+      "scene": "wax",
+      "requirements": "docs/features/render_graph/requirements.md",
+      "design": "docs/features/render_graph/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "render_graph",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "scarf_cloth",
+      "title": "随步态摆动的围巾",
+      "status": "baseline",
+      "family": "V06",
+      "scene": "crossing",
+      "requirements": "docs/features/scarf_cloth/requirements.md",
+      "design": "docs/features/scarf_cloth/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/crossing.md"
+    },
+    {
+      "id": "seascape",
+      "title": "日照、体积雾云与波面",
+      "status": "experiment",
+      "family": "V01",
+      "scene": "headland",
+      "requirements": "docs/features/seascape/requirements.md",
+      "design": "docs/features/seascape/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/imaging.md",
+      "disable": "/render/environment=null"
+    },
+    {
+      "id": "shadow_cache",
+      "title": "方向光阴影复用与按需绘制",
+      "status": "baseline",
+      "family": "L04",
+      "scene": "studio",
+      "requirements": "docs/features/shadow_cache/requirements.md",
+      "design": "docs/features/shadow_cache/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/m1.md"
+    },
+    {
+      "id": "sheen",
+      "title": "绒光与边缘染色",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "velvet",
+      "requirements": "docs/features/sheen/requirements.md",
+      "design": "docs/features/sheen/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/sheen=[0,0,0]"
+    },
+    {
+      "id": "shot_sequence",
+      "title": "双视图、线性分层和影片输出",
+      "status": "baseline",
+      "family": "X05",
+      "scene": "crossing",
+      "requirements": "docs/features/shot_sequence/requirements.md",
+      "design": "docs/features/shot_sequence/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/imaging.md"
+    },
+    {
+      "id": "skin",
+      "title": "表皮吸收与双瓣高光",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "gaze",
+      "requirements": "docs/features/skin/requirements.md",
+      "design": "docs/features/skin/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/gaze.md",
+      "disable": "/finishes/0/skin/weight=0"
+    },
+    {
+      "id": "stride_pose",
+      "title": "机械信使步态与关节回放",
+      "status": "baseline",
+      "family": "G08",
+      "scene": "crossing",
+      "requirements": "docs/features/stride_pose/requirements.md",
+      "design": "docs/features/stride_pose/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "motion_output",
+      "evidence": "docs/baselines/crossing.md"
+    },
+    {
+      "id": "stroke_history",
+      "title": "笔触重投影与物体遮挡",
+      "status": "experiment",
+      "family": "R06",
+      "scene": "passage",
+      "requirements": "docs/features/stroke_history/requirements.md",
+      "design": "docs/features/stroke_history/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "illustration",
+      "evidence": "docs/baselines/imaging.md",
+      "disable": "/render/stroke_history=0"
+    },
+    {
+      "id": "subsurface",
+      "title": "屏幕空间次表面扩散",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "wax",
+      "requirements": "docs/features/subsurface/requirements.md",
+      "design": "docs/features/subsurface/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/0/subsurface=0"
+    },
+    {
+      "id": "tbdr",
+      "title": "多重采样附件保存策略",
+      "status": "baseline",
+      "family": "X06",
+      "scene": "ink",
+      "requirements": "docs/features/tbdr/requirements.md",
+      "design": "docs/features/tbdr/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "tbdr",
+      "evidence": "docs/baselines/pipeline.md"
+    },
+    {
+      "id": "thin_transmission",
+      "title": "薄片背光透射",
+      "status": "experiment",
+      "family": "M04",
+      "scene": "amber",
+      "requirements": "docs/features/thin_transmission/requirements.md",
+      "design": "docs/features/thin_transmission/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "task": "special_surfaces",
+      "evidence": "docs/baselines/amber.md",
+      "disable": "/finishes/0/thin_transmission/weight=0"
+    },
+    {
+      "id": "weave",
+      "title": "平纹经纬与微法线",
+      "status": "experiment",
+      "family": "M03",
+      "scene": "velvet",
+      "requirements": "docs/features/weave/requirements.md",
+      "design": "docs/features/weave/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "evidence": "docs/baselines/materials.md",
+      "disable": "/finishes/2/weave=0"
+    }
+  ]
+}

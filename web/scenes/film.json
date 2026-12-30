@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "film",
+  "title": "虹彩钛结",
+  "description": "旋转看弯曲表面上的干涉色。改变纳米膜厚，让同一条高光经过不同色相。",
+  "physics": false,
+  "model": "film.glb",
+  "finishes": [
+    {
+      "name": "titanium",
+      "iridescence": 1,
+      "film_nm": 420,
+      "film_ior": 1.7
+    }
+  ],
+  "camera": {
+    "target": [
+      0,
+      1.73,
+      0
+    ],
+    "yaw": 0.34,
+    "pitch": 0.265,
+    "distance": 8.12,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -0.7,
+      1,
+      0.67
+    ],
+    "intensity": 4.5,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.56,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.026,
+            0.033,
+            0.05
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

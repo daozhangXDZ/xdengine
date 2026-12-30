@@ -1,0 +1,34 @@
+name: Engine checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: python3 scripts/check-docs.py
+      - run: python3 scripts/test_feature_docs.py
+      - run: python3 scripts/test_pipeline_budget.py
+      - run: python3 scripts/test_pipeline_pixels.py
+      - run: cargo clippy --locked --workspace --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo install wasm-bindgen-cli --version 0.2.108 --locked
+      - run: make web
+      - run: node --check web/lab.js
+      - run: node --check scripts/smoke.mjs

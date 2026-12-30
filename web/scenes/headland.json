@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "headland",
+  "title": "岬角晨光",
+  "description": "切换日照，观察塔身、云和水面的光色。拖动时间比较波峰和云层位置。关闭雾、云或波浪可单独对照。",
+  "physics": false,
+  "model": "headland.glb",
+  "camera": {
+    "target": [
+      0.15,
+      3.53,
+      -1.4
+    ],
+    "yaw": 0.032,
+    "pitch": 0.048,
+    "distance": 17.8,
+    "fov_y_degrees": 39
+  },
+  "lighting": {
+    "sun": [
+      0.294,
+      0.133,
+      -0.96
+    ],
+    "intensity": 5.6,
+    "background": [
+      0.37,
+      0.6,
+      0.81
+    ],
+    "shadow_extent": 15
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "width": 960,
+    "height": 600,
+    "exposure": -0.95,
+    "samples": 128,
+    "smooth": true,
+    "environment": {
+      "time_s": 3.25,
+      "cloud_cover": 0.64,
+      "cloud_steps": 16,
+      "sea_level_m": 0.0,
+      "wave_strength": 0.88,
+      "water": true,
+      "fog_per_m": 0.008,
+      "absorption_per_m": [
+        0.34,
+        0.0565,
+        0.00922
+      ]
+    }
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": []
+  }
+}

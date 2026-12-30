@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "patina",
+  "title": "釉蓝银翼",
+  "description": "放大前轮上方的银色划痕。把厚度调到零观察无色高光，再把覆盖率归零，比较裸金属。用两组法线通道检查独立旋转。",
+  "physics": false,
+  "model": "patina.glb",
+  "finishes": [
+    {
+      "name": "candy",
+      "coat": 1,
+      "coat_roughness": 0.103,
+      "varnish": {
+        "texture": 1,
+        "map_strength": 1,
+        "thickness_um": 136,
+        "absorption_per_mm": [
+          25,
+          6.8,
+          3.8
+        ],
+        "normal_scale": 0.72,
+        "rotation": 0,
+        "base_rotation": 1.2,
+        "base_scale": 0.84
+      }
+    }
+  ],
+  "camera": {
+    "target": [
+      -0.19,
+      0.79,
+      0.08
+    ],
+    "yaw": -0.685,
+    "pitch": 0.385,
+    "distance": 6.46,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -0.56,
+      1.0,
+      0.41
+    ],
+    "intensity": 5.2,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.57,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.03,
+            0.037,
+            0.049
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

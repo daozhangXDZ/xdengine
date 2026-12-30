@@ -1,0 +1,431 @@
+{
+  "device": {
+    "adapter_limits": {
+      "attributes": 31,
+      "bindings": 65535,
+      "max_dimension": 16384,
+      "storage_bytes": 4294967295,
+      "workgroups": 65535
+    },
+    "backend": "Metal",
+    "depth32float_x4": true,
+    "device_limits": {
+      "attributes": 16,
+      "bindings": 1000,
+      "max_dimension": 8192,
+      "storage_bytes": 134217728,
+      "workgroups": 65535
+    },
+    "driver": null,
+    "driver_info": null,
+    "generation": 1,
+    "indirect_first_instance": {
+      "available": true,
+      "enabled": false,
+      "requested": false
+    },
+    "lost": false,
+    "name": "Apple M4 Pro",
+    "ray_query": {
+      "available": false,
+      "enabled": false,
+      "requested": false
+    },
+    "rgba16float_x4": true,
+    "timestamps": {
+      "available": true,
+      "enabled": true,
+      "requested": true
+    }
+  },
+  "mode": "orbit",
+  "width": 960,
+  "height": 600,
+  "warmup": 300,
+  "frames": 1800,
+  "gpu_main_ms": {
+    "p50": 2.619042,
+    "p95": 4.512083,
+    "rejected": 0,
+    "valid": 1800
+  },
+  "host_frame_wait_ms": {
+    "studio-before": {
+      "median_p95": 2.52583,
+      "runs": [
+        {
+          "p50": 1.67921,
+          "p95": 3.06667,
+          "p99": 4.59208,
+          "worst_ms": 5.279708,
+          "worst_index": 880
+        },
+        {
+          "p50": 1.32133,
+          "p95": 2.52583,
+          "p99": 2.61458,
+          "worst_ms": 3.9211660000000004,
+          "worst_index": 338
+        },
+        {
+          "p50": 1.3155,
+          "p95": 2.42971,
+          "p99": 2.63583,
+          "worst_ms": 5.093458,
+          "worst_index": 1036
+        }
+      ]
+    },
+    "studio": {
+      "median_p95": 2.62179,
+      "runs": [
+        {
+          "p50": 1.5825,
+          "p95": 3.06575,
+          "p99": 4.61004,
+          "worst_ms": 4.705,
+          "worst_index": 228
+        },
+        {
+          "p50": 1.31838,
+          "p95": 2.42008,
+          "p99": 2.61992,
+          "worst_ms": 3.884042,
+          "worst_index": 1536
+        },
+        {
+          "p50": 1.39288,
+          "p95": 2.62179,
+          "p99": 2.99179,
+          "worst_ms": 5.517625,
+          "worst_index": 44
+        }
+      ]
+    },
+    "wax-fixed": {
+      "median_p95": 4.15613,
+      "runs": [
+        {
+          "p50": 3.15046,
+          "p95": 4.6545,
+          "p99": 4.95187,
+          "worst_ms": 6.508959,
+          "worst_index": 1774
+        },
+        {
+          "p50": 2.66429,
+          "p95": 4.15613,
+          "p99": 4.76617,
+          "worst_ms": 6.753375,
+          "worst_index": 1107
+        },
+        {
+          "p50": 2.65883,
+          "p95": 3.92133,
+          "p99": 3.97329,
+          "worst_ms": 6.43075,
+          "worst_index": 411
+        }
+      ]
+    },
+    "wax-graph": {
+      "median_p95": 3.86842,
+      "runs": [
+        {
+          "p50": 4.91021,
+          "p95": 6.47429,
+          "p99": 7.54308,
+          "worst_ms": 8.013625,
+          "worst_index": 953
+        },
+        {
+          "p50": 2.64058,
+          "p95": 3.86842,
+          "p99": 3.93029,
+          "worst_ms": 4.116292,
+          "worst_index": 1638
+        },
+        {
+          "p50": 2.64512,
+          "p95": 3.11196,
+          "p99": 3.94138,
+          "worst_ms": 4.116459,
+          "worst_index": 1739
+        }
+      ]
+    },
+    "ink-retain": {
+      "median_p95": 3.016,
+      "runs": [
+        {
+          "p50": 1.79692,
+          "p95": 3.69388,
+          "p99": 4.84983,
+          "worst_ms": 4.9722919999999995,
+          "worst_index": 337
+        },
+        {
+          "p50": 2.65875,
+          "p95": 3.01213,
+          "p99": 3.79079,
+          "worst_ms": 5.231166,
+          "worst_index": 178
+        },
+        {
+          "p50": 2.73654,
+          "p95": 3.016,
+          "p99": 4.01821,
+          "worst_ms": 5.479125,
+          "worst_index": 1767
+        }
+      ]
+    },
+    "ink-discard": {
+      "median_p95": 3.08433,
+      "runs": [
+        {
+          "p50": 1.60667,
+          "p95": 4.18983,
+          "p99": 4.66242,
+          "worst_ms": 6.1065,
+          "worst_index": 319
+        },
+        {
+          "p50": 2.85492,
+          "p95": 3.08433,
+          "p99": 4.17983,
+          "worst_ms": 7.220084,
+          "worst_index": 825
+        },
+        {
+          "p50": 2.73717,
+          "p95": 2.98671,
+          "p99": 4.02154,
+          "worst_ms": 9.73625,
+          "worst_index": 794
+        }
+      ]
+    },
+    "sweep-direct": {
+      "median_p95": 3.40975,
+      "runs": [
+        {
+          "p50": 3.1315,
+          "p95": 4.62788,
+          "p99": 4.70608,
+          "worst_ms": 5.2074169999999995,
+          "worst_index": 956
+        },
+        {
+          "p50": 2.78179,
+          "p95": 3.40975,
+          "p99": 4.29338,
+          "worst_ms": 6.6129999999999995,
+          "worst_index": 1424
+        },
+        {
+          "p50": 2.66325,
+          "p95": 2.90592,
+          "p99": 4.13308,
+          "worst_ms": 5.52825,
+          "worst_index": 1605
+        }
+      ]
+    },
+    "sweep-indirect": {
+      "median_p95": 3.49188,
+      "runs": [
+        {
+          "p50": 3.14762,
+          "p95": 4.64175,
+          "p99": 4.69117,
+          "worst_ms": 5.060416,
+          "worst_index": 869
+        },
+        {
+          "p50": 2.81404,
+          "p95": 3.49188,
+          "p99": 4.41542,
+          "worst_ms": 7.191959000000001,
+          "worst_index": 1079
+        },
+        {
+          "p50": 2.70887,
+          "p95": 3.4355,
+          "p99": 4.246,
+          "worst_ms": 13.461374999999999,
+          "worst_index": 1172
+        }
+      ]
+    },
+    "arcade-all": {
+      "median_p95": 3.95213,
+      "runs": [
+        {
+          "p50": 3.13146,
+          "p95": 3.23988,
+          "p99": 4.6605,
+          "worst_ms": 4.773542000000001,
+          "worst_index": 1481
+        },
+        {
+          "p50": 3.90183,
+          "p95": 4.0265,
+          "p99": 5.19713,
+          "worst_ms": 9.889334,
+          "worst_index": 192
+        },
+        {
+          "p50": 2.67125,
+          "p95": 3.95213,
+          "p99": 4.08492,
+          "worst_ms": 5.245166,
+          "worst_index": 726
+        }
+      ]
+    },
+    "arcade-tiled": {
+      "median_p95": 4.289,
+      "runs": [
+        {
+          "p50": 2.78033,
+          "p95": 6.28575,
+          "p99": 9.05979,
+          "worst_ms": 62.816582999999994,
+          "worst_index": 779
+        },
+        {
+          "p50": 2.66613,
+          "p95": 4.289,
+          "p99": 5.50063,
+          "worst_ms": 11.526584,
+          "worst_index": 943
+        },
+        {
+          "p50": 2.61162,
+          "p95": 3.88379,
+          "p99": 4.08983,
+          "worst_ms": 5.143542,
+          "worst_index": 838
+        }
+      ]
+    },
+    "arcade-clustered": {
+      "median_p95": 3.98471,
+      "runs": [
+        {
+          "p50": 2.67475,
+          "p95": 3.98471,
+          "p99": 5.17654,
+          "worst_ms": 11.33,
+          "worst_index": 622
+        },
+        {
+          "p50": 2.64329,
+          "p95": 3.98675,
+          "p99": 4.11638,
+          "worst_ms": 6.4291670000000005,
+          "worst_index": 342
+        },
+        {
+          "p50": 2.62925,
+          "p95": 3.89692,
+          "p99": 3.93908,
+          "worst_ms": 5.153541000000001,
+          "worst_index": 1363
+        }
+      ]
+    },
+    "arcade-uncached": {
+      "median_p95": 4.22521,
+      "runs": [
+        {
+          "p50": 2.73479,
+          "p95": 4.13196,
+          "p99": 5.32279,
+          "worst_ms": 8.965417,
+          "worst_index": 660
+        },
+        {
+          "p50": 2.76,
+          "p95": 4.22521,
+          "p99": 5.58333,
+          "worst_ms": 15.229125,
+          "worst_index": 518
+        },
+        {
+          "p50": 2.72612,
+          "p95": 4.67771,
+          "p99": 5.75567,
+          "worst_ms": 12.46875,
+          "worst_index": 1203
+        }
+      ]
+    }
+  },
+  "timed_track": {
+    "bench": {
+      "frames": 1800,
+      "metric": "host_frame_wait_ms",
+      "mode": "orbit",
+      "p50": 4.341,
+      "p95": 6.925583,
+      "p99": 8.185833,
+      "warmup": 300
+    },
+    "device": {
+      "adapter_limits": {
+        "attributes": 31,
+        "bindings": 65535,
+        "max_dimension": 16384,
+        "storage_bytes": 4294967295,
+        "workgroups": 65535
+      },
+      "backend": "Metal",
+      "depth32float_x4": true,
+      "device_limits": {
+        "attributes": 16,
+        "bindings": 1000,
+        "max_dimension": 8192,
+        "storage_bytes": 134217728,
+        "workgroups": 65535
+      },
+      "driver": null,
+      "driver_info": null,
+      "generation": 1,
+      "indirect_first_instance": {
+        "available": true,
+        "enabled": false,
+        "requested": false
+      },
+      "lost": false,
+      "name": "Apple M4 Pro",
+      "ray_query": {
+        "available": false,
+        "enabled": false,
+        "requested": false
+      },
+      "rgba16float_x4": true,
+      "timestamps": {
+        "available": true,
+        "enabled": true,
+        "requested": true
+      }
+    },
+    "startup_ms": {
+      "device": 24.884458000000002,
+      "first_frame_wait": 16.458833,
+      "session": 7.1586669999999994
+    },
+    "host_wait_ms": {
+      "p50": 3.844167,
+      "p95": 6.172458,
+      "p99": 6.538917
+    },
+    "host_submit_ms": {
+      "p50": 0.514959,
+      "p95": 1.1329999999999998,
+      "p99": 2.2356670000000003
+    }
+  }
+}

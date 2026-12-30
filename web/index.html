@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111315">
+  <link rel="icon" href="data:,">
+  <title>XD Engine · 渲染实验室</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong><svg viewBox="0 0 40 28" width="36" height="28" aria-hidden="true"><path fill="#ff7145" d="M0 1h9l9 13L9 27H0l9-13zM12 1h9l-4.5 7zM12 27l4.5-7 4.5 7z"/><path fill="currentColor" d="M24 1h2a13 13 0 0 1 0 26h-2l-4-6h6a7 7 0 0 0 0-14h-6z"/></svg>XD Engine</strong>
+    <span class="review-link"><a href="review.html">影片回放 ↗</a></span>
+    <span id="backend" class="mono" role="status">初始化</span>
+  </header>
+
+  <main>
+    <section class="viewport">
+      <div class="title">
+        <h1 id="title">日光展台</h1>
+        <span class="mono" id="scene-id">01 / STUDIO</span>
+        <button id="export" disabled>导出 JSON ↓</button>
+      </div>
+      <div class="screen">
+        <img id="poster" src="studio.png" alt="Metal 离屏渲染的材质球与光影">
+        <canvas width="960" height="600" tabindex="0" aria-label="三维场景，使用方向键旋转，加减键缩放"></canvas>
+        <div id="notice">正在连接 WebGPU …</div>
+      </div>
+      <div class="under">
+        <span id="tips">拖动旋转 · 滚轮缩放</span>
+        <span id="resolution" class="mono"></span>
+      </div>
+      <div id="lux-legend" hidden>
+        <div class="line"><span>局部直射照度 · lx</span><span>彩光为估算值</span></div>
+        <div class="scale" aria-hidden="true"></div>
+        <div class="line mono"><span>0.1</span><span>1</span><span>10</span><span>100</span><span>1000+</span></div>
+      </div>
+      <div id="presets" role="group" aria-label="同机位材质对照"></div>
+      <nav aria-label="演示场景">
+        <button disabled data-demo="studio"><img src="preview/studio.png" alt="">日光展台</button>
+        <button disabled data-demo="camera"><img src="preview/camera.png" alt="">胶片相机</button>
+        <button disabled data-demo="sweep"><img src="preview/sweep.png" alt="">铜色矩阵</button>
+        <button disabled data-demo="kinetic"><img src="preview/kinetic.png" alt="">弹跳阵列</button>
+        <button disabled data-demo="lacquer"><img src="preview/lacquer.png" alt="">流线车漆</button>
+        <button disabled data-demo="film"><img src="preview/film.png" alt="">虹彩钛结</button>
+        <button disabled data-demo="mirror"><img src="preview/mirror.png" alt="">镜中相机</button>
+        <button disabled data-demo="velvet"><img src="preview/velvet.png" alt="">绒面织锦</button>
+        <button disabled data-demo="wax"><img src="preview/wax.png" alt="">彩蜡浮雕</button>
+        <button disabled data-demo="amber"><img src="preview/amber.png" alt="">琥珀光屏</button>
+        <button disabled data-demo="patina"><img src="preview/patina.png" alt="">釉蓝银翼</button>
+        <button disabled data-demo="clay"><img src="preview/clay.png" alt="">素陶白垩</button>
+        <button disabled data-demo="alloy"><img src="preview/alloy.png" alt="">白炉棋局</button>
+        <button disabled data-demo="ink"><img src="preview/ink.png" alt="">深海小艇</button>
+        <button disabled data-demo="draft"><img src="preview/draft.png" alt="">冷暖制图</button>
+        <button disabled data-demo="gaze"><img src="preview/gaze.png" alt="">虹膜微距</button>
+        <button disabled data-demo="orbis"><img src="preview/orbis.png" alt="">晶潮标本</button>
+        <button disabled data-demo="passage"><img src="preview/passage.png" alt="">穿越潮闸</button>
+        <button disabled data-demo="crossing"><img src="preview/crossing.png" alt="">过桥信使</button>
+        <button disabled data-demo="headland"><img src="preview/headland.png" alt="">岬角晨光</button>
+        <button disabled data-demo="vitrail"><img src="preview/vitrail.png" alt="">镂金叠色</button>
+        <button disabled data-demo="arcade"><img src="preview/arcade.png" alt="">星仪长廊</button>
+      </nav>
+    </section>
+    <fieldset disabled>
+      <legend>渲染与模拟控制</legend>
+      <div class="panel">
+        <div class="line"><h2>渲染管线</h2><span class="mono" id="state">待机</span></div>
+        <div class="switch">
+          <button data-path="forward" aria-pressed="true">实时光栅</button>
+          <button data-path="reference" aria-pressed="false">路径追踪</button>
+        </div>
+        <div id="metrics" class="mono">—</div>
+        <div class="group" id="materials" hidden>
+          <div class="line">
+            <label for="finishes">材质层</label>
+            <select aria-label="材质名称" id="finish-name"></select>
+            <input id="finishes" type="checkbox" checked>
+          </div>
+          <div id="parameters"></div>
+        </div>
+        <div class="group" id="metal" hidden>
+          <label class="line">GGX 多次散射<input type="checkbox" id="multiple_scattering"></label>
+          <label class="line">白炉测试<input type="checkbox" id="furnace"></label>
+        </div>
+        <div class="group" id="experiments" hidden></div>
+        <details class="group" id="pipeline-panel">
+          <summary>管线与设备</summary>
+          <div id="pipeline-controls"></div>
+          <p id="pipeline-report" class="mono"></p>
+          <button id="rebuild" type="button">重建设备</button>
+        </details>
+        <div class="group" id="illustration" hidden>
+          <label class="line">插画模式<input type="checkbox" id="art-enabled"></label>
+          <div id="art-controls">
+          <label class="line">插画着色
+            <select id="tone"><option value="cel">分阶色块</option><option value="gooch">冷暖制图</option></select>
+          </label>
+          <div id="steps">
+            <label class="line" for="bands">色阶数<output class="mono"></output></label>
+            <input type="range" id="bands" min="2" max="8" step="1">
+          </div>
+          <label class="line" for="ink_width">轮廓半径<output class="mono"></output></label>
+          <input type="range" id="ink_width" min="0" max="4" step=".01">
+          <label class="line" for="hatch">排线浓度<output class="mono"></output></label>
+          <input type="range" id="hatch" min="0" max="1" step=".01">
+          <label class="line" for="hatch_scale">排线频率<output class="mono"></output></label>
+          <input type="range" id="hatch_scale" min="1" max="512" step="1">
+          </div>
+        </div>
+        <div id="sampling" hidden>
+          <div id="counter"><output id="spp" class="mono">0</output><span class="mono"> / <span id="limit">128</span> SPP</span></div>
+          <progress value="0" max="128" aria-label="每像素累积采样"></progress>
+          <label class="line" for="smooth">空间降噪<input type="checkbox" id="smooth" checked></label>
+        </div>
+        <div class="group">
+          <h3>显示通道</h3>
+          <div class="views">
+            <button data-mode="beauty" aria-pressed="true">合成</button>
+            <button data-mode="direct">直接光</button>
+            <button data-mode="albedo">基础色</button>
+            <button data-mode="normal">法线</button>
+            <button data-mode="roughness">粗糙度</button>
+            <button data-mode="depth">深度</button>
+            <button data-mode="depth_meters">米制深度</button>
+            <button data-mode="object_id">物体编号</button>
+            <button data-mode="motion">运动向量</button>
+            <button data-mode="reprojection">历史有效性</button>
+            <button data-mode="coat_normal">漆面法线</button>
+            <button data-mode="coverage">覆盖率</button>
+            <button data-mode="thickness" title="黑到白对应 0 到 1000 µm">漆厚</button>
+            <button data-mode="local_lux" title="仅计局部直射，彩光按线性 RGB 估算" hidden>局部照度</button>
+            <button data-mode="light_count" title="冷到暖表示候选数，红色为回退全灯" hidden>灯表</button>
+            <button data-mode="local_visibility" title="首盏灯的阴影可见性" hidden>局部投影</button>
+            <button data-mode="diffuse_furnace" title="单独显示漫反射方向反照率">漫射白炉</button>
+          </div>
+          <label class="line" for="ev">曝光<output class="mono" id="exposure">−0.65 EV</output></label>
+          <input type="range" id="ev" min="-4" max="4" step="0.05" value="-0.65">
+          <label class="line" for="scale">渲染宽度
+            <select id="scale">
+              <option value="640">640 px</option>
+              <option value="960" selected>960 px</option>
+              <option value="1440">1440 px</option>
+              <option value="1920">1920 px</option>
+            </select>
+          </label>
+        </div>
+        <div class="group">
+          <p id="description"></p>
+          <div class="actions">
+            <button id="launch">弹起刚体</button>
+            <button id="spin" hidden>自动旋转</button>
+            <button id="reset">重置</button>
+          </div>
+          <p id="error" role="alert" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+  </main>
+  <footer class="mono"><span>RUST &nbsp; / &nbsp; WGSL</span><span id="command">./xd render studio --out studio.png</span></footer>
+  <script defer src="lab.js"></script>
+</body>
+</html>

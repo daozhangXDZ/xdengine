@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "amber",
+  "title": "琥珀光屏",
+  "description": "从左到右为 0.5、1、2 mm 的同色蜡片。切换透射，看屏后枝叶的投影。选中一片调节厚度，切到直接光比较透光量。",
+  "physics": false,
+  "model": "amber.glb",
+  "camera": {
+    "target": [0, 1.28, 0],
+    "yaw": -0.145,
+    "pitch": 0.148,
+    "distance": 6.24,
+    "fov_y_degrees": 31
+  },
+  "lighting": {
+    "sun": [0, 0, -1],
+    "intensity": 19.5,
+    "background": [0.012, 0.022, 0.032],
+    "shadow_extent": 2.5
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -1.2,
+    "samples": 128,
+    "smooth": true
+  },
+  "finishes": [
+    {
+      "name": "left",
+      "ior": 1.42,
+      "thin_transmission": {"weight": 1, "thickness_mm": 0.5, "extinction_per_mm": [0.7, 1.8, 3.4]}
+    },
+    {
+      "name": "middle",
+      "ior": 1.42,
+      "thin_transmission": {"weight": 1, "thickness_mm": 1, "extinction_per_mm": [0.7, 1.8, 3.4]}
+    },
+    {
+      "name": "right",
+      "ior": 1.42,
+      "thin_transmission": {"weight": 1, "thickness_mm": 2, "extinction_per_mm": [0.7, 1.8, 3.4]}
+    }
+  ],
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {"center": [0, -0.8, -0.3], "half_size": [2.18, 0.6, 0.024], "material": {"base_color": [0.02, 0.024, 0.027], "roughness": 0.5, "metallic": 0}},
+      {"center": [0, -0.12, 0], "half_size": [30, 0.12, 30], "material": {"base_color": [0.055, 0.08, 0.09], "roughness": 0.51, "metallic": 0.23}}
+    ]
+  }
+}

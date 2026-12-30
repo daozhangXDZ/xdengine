@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>影片回放 · XD Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header><strong>XD Engine</strong><a href="./?scene=crossing">← 返回渲染实验室</a><span id="backend" class="mono">离屏回放</span></header>
+<main>
+ <section>
+  <div class="title"><h1 id="shot">过桥信使</h1><span id="format" class="mono"></span></div>
+  <canvas id="screen" width="1920" height="600" aria-label="离屏帧回放"></canvas>
+  <div class="transport">
+   <button id="play">播放</button>
+   <button id="prev" aria-label="上一帧">−1</button><button id="next" aria-label="下一帧">+1</button>
+   <output id="count" class="mono"></output>
+  </div>
+  <input id="cursor" aria-label="帧位置" type="range" min="0" value="0" max="140" step="1">
+  <div class="under"><span id="stamp" class="mono"></span><span id="clock" class="mono"></span></div>
+  <div id="events" class="transport"></div>
+  <p id="status" role="status"></p>
+ </section>
+ <section class="tools">
+  <h2>看片设置</h2>
+  <div class="group">
+   <label class="line">画面<select id="view"><option value="L">左眼</option><option value="R">右眼</option><option value="pair">并排</option></select></label>
+   <label class="line">分层<select id="layer"><option>合成</option></select></label>
+   <label class="line">播放速度<select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></label>
+   <label class="line">叠加字幕<input id="show-text" type="checkbox" checked></label>
+   <label for="caption">字幕内容</label><input id="caption" dir="auto" maxlength="128" value="过桥信使">
+   <label class="line">二维运动轨迹<input id="trail" type="checkbox" checked></label>
+  </div>
+  <div class="group">
+   <h2>载入素材</h2>
+   <button id="demo">重载示例影片</button>
+   <button id="movie-btn">打开本地视频</button><input hidden id="movie" type="file" accept="video/*">
+   <button id="dir-btn">打开帧序列文件夹</button><input hidden id="folder" type="file" webkitdirectory multiple>
+   <p>选择包含 take.json 和 PNG 的目录。序列按物理步对齐，视频以浏览器解码时间为准。文件只在本机读取。</p>
+   <code>./xd sequence crossing --tick 168 --frames 36 --fps 60 --ipd-mm 64 --aovs beauty,depth_meters,normal,object_id,motion</code>
+  </div>
+ </section>
+</main>
+<script type="module" src="review.js"></script>
+</body>
+</html>

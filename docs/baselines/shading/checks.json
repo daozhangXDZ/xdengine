@@ -1,0 +1,153 @@
+{
+  "ink": {
+    "off": 0.04060470175743103,
+    "/render/shading/bands=5": 0.008293831630989358,
+    "/render/shading/hatch_scale=11": 0.0009244652809920135,
+    "/render/shading/tone=\"gooch\"": 0.019012506286303202,
+    "/render/shading/hatch=0": 0.0006680766035009314
+  },
+  "draft": {
+    "off": 0.05089836923281352,
+    "/render/shading/cool=[0,0,0]": 0.008660451844886497,
+    "/render/shading/warm=[0,0,0]": 0.016576950987180074,
+    "/render/shading/tone=\"cel\"": 0.017579146826708757,
+    "/render/shading/ink_width=0": 0.024358179829738758
+  },
+  "film": {
+    "off": 0.024431057612101237,
+    "/finishes/0/film_nm=285": 0.029593937555948892,
+    "/finishes/0/iridescence=0": 0.024431057576779967
+  },
+  "wax": {
+    "off": 0.022132755590809718,
+    "/finishes/0/diffusion_mm=[5,5,5]": 0.0028727189523202403,
+    "/finishes/0/ior=1.5": 0.0006826536743729203,
+    "/finishes/0/subsurface=0": 0.003943714459737142
+  },
+  "lacquer": {
+    "off": 0.004362160129679574,
+    "/finishes/0/coat=0": 0.004061702294482125,
+    "/finishes/0/flakes=0": 0.0003933395677142673,
+    "half_size_flake_delta": 6.649229261610243e-06
+  },
+  "velvet": {
+    "off": 0.023335405058330958,
+    "/finishes/1/anisotropy=0": 0.001572102180233708,
+    "/finishes/0/sheen=[0,0,0]": 0.0023605361779530844,
+    "/finishes/2/weave=0": 0.006820671183091623
+  },
+  "mirror": {
+    "off": 0.08785668810539775,
+    "/finishes/0/mirror=0": 0.08785668752259679
+  },
+  "alloy": {
+    "off": 0.04279871794029518,
+    "/render/shading/multiple_scattering=false": 0.04279871794029518
+  },
+  "fresnel_ratio": 4.5907508702138236,
+  "terminator_rgb": [
+    0.033599853515625,
+    0.008514404296875,
+    0.0007686614990234375
+  ],
+  "metal_diffusion_delta": 3.766810010556476e-06,
+  "mixed_edge_rgb": [
+    0.763671875,
+    0.0,
+    0.6337890625
+  ],
+  "white_furnace": [
+    {
+      "roughness": 0.5,
+      "cosine": 1.0,
+      "integral": 0.9156775877471186,
+      "single": 0.91552734375,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 0.5,
+      "cosine": 0.6,
+      "integral": 0.8717253770905395,
+      "single": 0.87158203125,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 0.5,
+      "cosine": 0.2,
+      "integral": 0.8481652065191159,
+      "single": 0.84814453125,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 0.75,
+      "cosine": 1.0,
+      "integral": 0.6268829828214597,
+      "single": 0.62646484375,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 0.75,
+      "cosine": 0.6,
+      "integral": 0.646949260167113,
+      "single": 0.64697265625,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 0.75,
+      "cosine": 0.2,
+      "integral": 0.7719951464926976,
+      "single": 0.77197265625,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 1.0,
+      "cosine": 1.0,
+      "integral": 0.3068536671455203,
+      "single": 0.306640625,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 1.0,
+      "cosine": 0.6,
+      "integral": 0.41150406706021625,
+      "single": 0.411376953125,
+      "multiple": 1.0
+    },
+    {
+      "roughness": 1.0,
+      "cosine": 0.2,
+      "integral": 0.6416535999043448,
+      "single": 0.6416015625,
+      "multiple": 1.0
+    }
+  ],
+  "furnace_color": [
+    1.0,
+    0.26611328125,
+    0.007480621337890625
+  ],
+  "reciprocal_brdf": [
+    0.19195556640625,
+    0.19183349609375
+  ],
+  "contour_pixels": [
+    516,
+    1188
+  ],
+  "backlit_card": {
+    "cel": [
+      0.2249755859375,
+      0.262939453125,
+      0.3828125
+    ],
+    "gooch": [
+      0.306640625,
+      0.3115234375,
+      0.33642578125
+    ]
+  },
+  "hatch_translation": {
+    "contrast": 0.01946848917407888,
+    "drift": 0.0
+  }
+}

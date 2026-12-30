@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "wax",
+  "title": "彩蜡浮雕",
+  "description": "观察侧光下凹槽的明暗交界。关掉扩散后比较红、绿光的传播范围和镜面高光。",
+  "physics": false,
+  "model": "wax.glb",
+  "finishes": [
+    {
+      "name": "rose",
+      "subsurface": 1,
+      "diffusion_mm": [
+        59,
+        14,
+        6
+      ],
+      "ior": 1.42
+    },
+    {
+      "name": "porcelain",
+      "subsurface": 1,
+      "diffusion_mm": [
+        56,
+        28,
+        12
+      ],
+      "ior": 1.42
+    },
+    {
+      "name": "jade",
+      "subsurface": 1,
+      "diffusion_mm": [
+        13,
+        49,
+        29
+      ],
+      "ior": 1.42
+    }
+  ],
+  "camera": {
+    "target": [
+      0,
+      1.33,
+      0
+    ],
+    "yaw": 0.07,
+    "pitch": 0.34,
+    "distance": 5.98,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -1,
+      0.48,
+      -0.08
+    ],
+    "intensity": 6.1,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.62,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.092,
+            0.062,
+            0.053
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1103 @@
+{
+  "version": 1,
+  "id": "arcade",
+  "title": "星仪长廊",
+  "description": "逐灯调节展厅的射灯与壁灯。切换全灯、瓦片和分簇，检查天球仪上的反光与投影。灯表视图中红色表示回退到全灯。",
+  "model": "arcade.glb",
+  "physics": false,
+  "camera": {
+    "target": [
+      0,
+      1.94,
+      -0.65
+    ],
+    "yaw": 0.074,
+    "pitch": 0.056,
+    "distance": 7.28,
+    "fov_y_degrees": 42
+  },
+  "lighting": {
+    "sun": [
+      0.6,
+      0.9,
+      -0.48
+    ],
+    "intensity": 0.045,
+    "background": [
+      0.013,
+      0.026,
+      0.034
+    ],
+    "shadow_extent": 12,
+    "local": [
+      {
+        "id": "lamp_00",
+        "position": [
+          -1.85,
+          5.6,
+          2.4
+        ],
+        "color": [
+          1,
+          0.72,
+          0.42
+        ],
+        "candela": 310,
+        "range_m": 10,
+        "shadow": true,
+        "spot": {
+          "direction": [
+            1.85,
+            -3.9,
+            -2.4
+          ],
+          "inner_deg": 15,
+          "outer_deg": 29
+        }
+      },
+      {
+        "id": "lamp_01",
+        "position": [
+          2.62,
+          3.95,
+          2.1
+        ],
+        "color": [
+          0.3,
+          0.68,
+          1
+        ],
+        "candela": 120,
+        "range_m": 8,
+        "shadow": true,
+        "spot": {
+          "direction": [
+            -2.6,
+            -2.15,
+            -2.1
+          ],
+          "inner_deg": 16,
+          "outer_deg": 34
+        }
+      },
+      {
+        "id": "lamp_02",
+        "position": [
+          -0.5,
+          3.7,
+          -2.5
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 74,
+        "range_m": 6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_03",
+        "position": [
+          0.1,
+          1.6,
+          4.8
+        ],
+        "color": [
+          0.95,
+          0.62,
+          0.42
+        ],
+        "candela": 12,
+        "range_m": 6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_04",
+        "position": [
+          -2.51,
+          2.22,
+          4.91
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_05",
+        "position": [
+          -2.8,
+          0.19,
+          5.07
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_06",
+        "position": [
+          -3.55,
+          2.15,
+          3.15
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_07",
+        "position": [
+          2.51,
+          2.22,
+          4.91
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_08",
+        "position": [
+          2.8,
+          0.19,
+          5.07
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_09",
+        "position": [
+          3.55,
+          2.15,
+          3.15
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_10",
+        "position": [
+          0,
+          5.54,
+          4.75
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_11",
+        "position": [
+          0,
+          2.22,
+          3.6
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_12",
+        "position": [
+          -2.51,
+          2.22,
+          1.7099999999999997
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_13",
+        "position": [
+          -2.8,
+          0.19,
+          1.8699999999999999
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_14",
+        "position": [
+          -3.55,
+          2.15,
+          -0.050000000000000266
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_15",
+        "position": [
+          2.51,
+          2.22,
+          1.7099999999999997
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_16",
+        "position": [
+          2.8,
+          0.19,
+          1.8699999999999999
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_17",
+        "position": [
+          3.55,
+          2.15,
+          -0.050000000000000266
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_18",
+        "position": [
+          0,
+          5.54,
+          1.5499999999999998
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_19",
+        "position": [
+          0,
+          2.22,
+          0.3999999999999999
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_20",
+        "position": [
+          -2.51,
+          2.22,
+          -1.4900000000000004
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_21",
+        "position": [
+          -2.8,
+          0.19,
+          -1.3300000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_22",
+        "position": [
+          -3.55,
+          2.15,
+          -3.2500000000000004
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_23",
+        "position": [
+          2.51,
+          2.22,
+          -1.4900000000000004
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_24",
+        "position": [
+          2.8,
+          0.19,
+          -1.3300000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_25",
+        "position": [
+          3.55,
+          2.15,
+          -3.2500000000000004
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_26",
+        "position": [
+          0,
+          5.54,
+          -1.6500000000000004
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_27",
+        "position": [
+          0,
+          2.22,
+          -2.8000000000000003
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_28",
+        "position": [
+          -2.51,
+          2.22,
+          -4.690000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_29",
+        "position": [
+          -2.8,
+          0.19,
+          -4.530000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_30",
+        "position": [
+          -3.55,
+          2.15,
+          -6.450000000000001
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_31",
+        "position": [
+          2.51,
+          2.22,
+          -4.690000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_32",
+        "position": [
+          2.8,
+          0.19,
+          -4.530000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_33",
+        "position": [
+          3.55,
+          2.15,
+          -6.450000000000001
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_34",
+        "position": [
+          0,
+          5.54,
+          -4.850000000000001
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_35",
+        "position": [
+          0,
+          2.22,
+          -6.000000000000002
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_36",
+        "position": [
+          -2.51,
+          2.22,
+          -7.890000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_37",
+        "position": [
+          -2.8,
+          0.19,
+          -7.73
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_38",
+        "position": [
+          -3.55,
+          2.15,
+          -9.65
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_39",
+        "position": [
+          2.51,
+          2.22,
+          -7.890000000000001
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_40",
+        "position": [
+          2.8,
+          0.19,
+          -7.73
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_41",
+        "position": [
+          3.55,
+          2.15,
+          -9.65
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_42",
+        "position": [
+          0,
+          5.54,
+          -8.05
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_43",
+        "position": [
+          0,
+          2.22,
+          -9.200000000000001
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_44",
+        "position": [
+          -2.51,
+          2.22,
+          -11.09
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_45",
+        "position": [
+          -2.8,
+          0.19,
+          -10.93
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_46",
+        "position": [
+          -3.55,
+          2.15,
+          -12.85
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_47",
+        "position": [
+          2.51,
+          2.22,
+          -11.09
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_48",
+        "position": [
+          2.8,
+          0.19,
+          -10.93
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_49",
+        "position": [
+          3.55,
+          2.15,
+          -12.85
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_50",
+        "position": [
+          0,
+          5.54,
+          -11.25
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_51",
+        "position": [
+          0,
+          2.22,
+          -12.4
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_52",
+        "position": [
+          -2.51,
+          2.22,
+          -14.290000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_53",
+        "position": [
+          -2.8,
+          0.19,
+          -14.130000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_54",
+        "position": [
+          -3.55,
+          2.15,
+          -16.050000000000004
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_55",
+        "position": [
+          2.51,
+          2.22,
+          -14.290000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 8.4,
+        "range_m": 3.75,
+        "shadow": false
+      },
+      {
+        "id": "lamp_56",
+        "position": [
+          2.8,
+          0.19,
+          -14.130000000000003
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 1.2,
+        "range_m": 1.72,
+        "shadow": false
+      },
+      {
+        "id": "lamp_57",
+        "position": [
+          3.55,
+          2.15,
+          -16.050000000000004
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 7,
+        "range_m": 3.6,
+        "shadow": false
+      },
+      {
+        "id": "lamp_58",
+        "position": [
+          0,
+          5.54,
+          -14.450000000000003
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 34,
+        "range_m": 5.7,
+        "shadow": false
+      },
+      {
+        "id": "lamp_59",
+        "position": [
+          0,
+          2.22,
+          -15.600000000000003
+        ],
+        "color": [
+          0.13,
+          0.49,
+          1
+        ],
+        "candela": 4.1,
+        "range_m": 3.5,
+        "shadow": false
+      },
+      {
+        "id": "lamp_60",
+        "position": [
+          -2,
+          1.25,
+          -14.9
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 6,
+        "range_m": 2.8,
+        "shadow": false
+      },
+      {
+        "id": "lamp_61",
+        "position": [
+          -2,
+          1.25,
+          -8.5
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 6,
+        "range_m": 2.8,
+        "shadow": false
+      },
+      {
+        "id": "lamp_62",
+        "position": [
+          2,
+          1.25,
+          -14.9
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 6,
+        "range_m": 2.8,
+        "shadow": false
+      },
+      {
+        "id": "lamp_63",
+        "position": [
+          2,
+          1.25,
+          -8.5
+        ],
+        "color": [
+          1,
+          0.44,
+          0.154
+        ],
+        "candela": 6,
+        "range_m": 2.8,
+        "shadow": false
+      }
+    ]
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": []
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "width": 960,
+    "height": 600,
+    "exposure": -0.68,
+    "smooth": true,
+    "samples": 128,
+    "pipeline": {
+      "schedule": "graph",
+      "lights": "clustered",
+      "tile": 16,
+      "capacity": 32,
+      "slices": 16,
+      "cluster_far_m": 36,
+      "local_shadows": true,
+      "cache_shadows": true,
+      "ambient_scale": 0.052,
+      "store": "discard",
+      "submission": "direct"
+    }
+  }
+}

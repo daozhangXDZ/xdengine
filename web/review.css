@@ -1,0 +1,16 @@
+main {margin-top:32px;grid-template-columns:minmax(0,1fr) 276px;gap:40px}
+section {min-width:0}
+#screen {position:static;opacity:1;height:auto;cursor:default;max-height:65vh;object-fit:contain;background:#080809;border-radius:7px}
+.transport {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.transport button {min-width:48px;font-variant-numeric:tabular-nums}
+#play {min-width:80px;background:#ff7950;color:#27140d;font-weight:600}
+#count {margin-left:auto}
+.tools button,.tools input[type=text],#caption {width:100%;margin:9px 0 0}
+.tools p,#status {font-size:13px;color:#bfc5ce;line-height:1.65}
+.tools h2 {font-size:16px}
+#caption {display:block;border:1px solid #40464c;padding:9px;border-radius:5px;background:#1b1e22;margin-bottom:14px}
+label[for=caption] {display:block;color:#afb5c0;margin-top:12px}
+code {display:block;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px;background:#1b1e22;color:#c6cdd3;font-size:12px}
+.under {margin-top:5px;gap:0;flex-wrap:wrap}
+#events button {font-size:12px;color:#ffbb9c}
+@media (max-width:860px){ main{display:block}.tools {margin:26px 0} .title {flex-wrap:wrap;gap:6px} #format {margin-left:auto}}

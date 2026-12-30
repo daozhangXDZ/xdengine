@@ -1,0 +1,111 @@
+{
+  "thin_transmission": {
+    "signal": [
+      [
+        0.70703125,
+        0.650390625,
+        0.58642578125
+      ],
+      [
+        0.5,
+        0.4599609375,
+        0.414794921875
+      ],
+      [
+        0.25,
+        0.22998046875,
+        0.2073974609375
+      ]
+    ],
+    "ratio": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "blocked": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "restored": [
+      [
+        0.70703125,
+        0.650390625,
+        0.58642578125
+      ],
+      [
+        0.5,
+        0.4599609375,
+        0.414794921875
+      ],
+      [
+        0.25,
+        0.22998046875,
+        0.2073974609375
+      ]
+    ],
+    "zero_depth": [
+      1.0,
+      0.919921875,
+      0.82958984375
+    ],
+    "oblique": [
+      0.22314453125,
+      0.09222412109375,
+      0.0338134765625
+    ],
+    "front_mae": 0.0,
+    "wax_mae": 0.0,
+    "raster": {
+      "contour_passes": 0,
+      "diffusion_passes": 0,
+      "draws_last_frame": 17,
+      "finish_bytes": 1024,
+      "geometry_bytes": 1617156,
+      "ggx_lut_bytes": 0,
+      "instances": 9,
+      "mirror_draws": 0,
+      "opaque_draws": 8,
+      "shadow_frames": 1,
+      "shadow_updated": true,
+      "triangles": 40386
+    }
+  },
+  "amber": {
+    "off": 0.27844964306442826,
+    "/finishes/0/thin_transmission/weight=0": 0.1569706033070882,
+    "preset_opaque": 0.2785696843818382,
+    "preset_even": 0.10401918425383391,
+    "preset_steps": 0.0
+  },
+  "web_export_vs_cli": {
+    "width": 960,
+    "height": 600,
+    "linear_rgb_mae": 0.0,
+    "max_error": 0.0
+  },
+  "wax_omitted_vs_before": {
+    "width": 960,
+    "height": 600,
+    "linear_rgb_mae": 0.0,
+    "max_error": 0.0
+  },
+  "wax_zero_vs_before": {
+    "width": 960,
+    "height": 600,
+    "linear_rgb_mae": 0.0,
+    "max_error": 0.0
+  }
+}

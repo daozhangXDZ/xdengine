@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "crossing",
+  "title": "过桥信使",
+  "description": "播放后，机械信使迈上栈桥，脚尖推球撞向橙色挡板。观察围巾、碎片与桥面投影，重置后可复现相同步态。",
+  "model": "crossing.glb",
+  "physics": true,
+  "motion": {
+    "deck": 0,
+    "breakable": 1,
+    "step_ticks": 38,
+    "stride_m": 0.5,
+    "fracture_impulse": 0.28,
+    "particles": 56,
+    "seed": 2026,
+    "cloth": true,
+    "wind_mps": 6.2
+  },
+  "camera": {
+    "target": [0, 0.51, 0],
+    "yaw": 0.32,
+    "pitch": 0.31,
+    "distance": 7.1,
+    "fov_y_degrees": 30.2
+  },
+  "lighting": {
+    "sun": [-0.82, 1.28, 0.62],
+    "intensity": 4.9,
+    "background": [0.15, 0.33, 0.44],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "width": 960,
+    "height": 600,
+    "exposure": -0.57,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [
+      {"center": [0.14, 0.119, 0.167], "radius": 0.119, "material": {"base_color": [0.018, 0.34, 0.46], "roughness": 0.21, "metallic": 0.18}}
+    ],
+    "blocks": [
+      {"center": [0, -0.071, 0], "half_size": [3.5, 0.071, 0.9], "material": {"base_color": [0.33, 0.18, 0.086], "roughness": 0.65, "metallic": 0}},
+      {"center": [0.59, 0.164, 0.402], "half_size": [0.021, 0.164, 0.195], "material": {"base_color": [0.9, 0.171, 0.018], "roughness": 0.63, "metallic": 0}},
+      {"center": [0, 0.036, 0.865], "half_size": [3.5, 0.036, 0.042], "material": {"base_color": [0.078, 0.054, 0.034], "roughness": 0.51, "metallic": 0.03}},
+      {"center": [0, 0.036, -0.865], "half_size": [3.5, 0.036, 0.042], "material": {"base_color": [0.078, 0.054, 0.034], "roughness": 0.51, "metallic": 0.03}},
+      {"center": [0, -1.22, 0], "half_size": [80, 0.2, 80], "material": {"base_color": [0.015, 0.157, 0.2], "roughness": 0.23, "metallic": 0.18}}
+    ]
+  }
+}

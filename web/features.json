@@ -1,0 +1,171 @@
+{
+  "scope": "material_and_imaging_experiments",
+  "version": 1,
+  "path": "forward",
+  "path_by_scene": {"orbis":"reference"},
+  "disable_by_scene": {
+    "vitrail": "/render/alpha_layers=false",
+    "orbis": "/optics=null",
+    "passage": "/render/stroke_history=0",
+    "headland": "/render/environment=null",
+    "alloy": "/render/shading/multiple_scattering=false",
+    "ink": "/render/shading={\"model\":\"standard\"}",
+    "draft": "/render/shading={\"model\":\"standard\"}"
+  },
+  "disable_all": "/render/finishes=false",
+  "tests": ["scripts/check-materials.py", "scripts/smoke.mjs", "scripts/check-imaging.py", "scripts/check-gaze.py", "scripts/check-optics.py", "scripts/check-crossing.py"],
+  "presets": {
+    "gaze": [
+      {"id": "portrait", "label": "恢复微距", "set": {"/finishes/0/skin/weight": 1, "/finishes/1/hair/weight": 1, "/finishes/2/cornea/weight": 1, "/finishes/0/skin/melanin": 0.07, "/finishes/1/hair/absorption_per_mm/0": 39, "/finishes/1/hair/absorption_per_mm/1": 54, "/finishes/1/hair/absorption_per_mm/2": 75, "/finishes/1/hair/tilt_degrees": 2, "/finishes/2/cornea/pupil_mm": 3.6}},
+      {"id": "dilated", "label": "瞳孔 6 mm", "set": {"/finishes/2/cornea/weight": 1, "/finishes/2/cornea/pupil_mm": 6}},
+      {"id": "tan", "label": "增多表皮色素", "set": {"/finishes/0/skin/weight": 1, "/finishes/0/skin/melanin": 0.23}},
+      {"id": "blond", "label": "浅色眉睫", "set": {"/finishes/1/hair/weight": 1, "/finishes/1/hair/absorption_per_mm/0": 7, "/finishes/1/hair/absorption_per_mm/1": 12, "/finishes/1/hair/absorption_per_mm/2": 26}},
+      {"id": "flat", "label": "关闭折射", "set": {"/finishes/2/cornea/weight": 0}},
+      {"id": "plain", "label": "关闭表皮", "set": {"/finishes/0/skin/weight": 0}},
+      {"id": "matte", "label": "关闭发丝散射", "set": {"/finishes/1/hair/weight": 0}},
+      {"id": "bare", "label": "关闭三项", "set": {"/finishes/0/skin/weight": 0, "/finishes/1/hair/weight": 0, "/finishes/2/cornea/weight": 0}}
+    ],
+    "amber": [
+      {"id":"opaque","label":"关闭透射","set":{"/finishes/0/thin_transmission/weight":0,"/finishes/1/thin_transmission/weight":0,"/finishes/2/thin_transmission/weight":0}},
+      {"id":"even","label":"等厚 1 mm","set":{"/finishes/0/thin_transmission/weight":1,"/finishes/1/thin_transmission/weight":1,"/finishes/2/thin_transmission/weight":1,"/finishes/0/thin_transmission/thickness_mm":1,"/finishes/1/thin_transmission/thickness_mm":1,"/finishes/2/thin_transmission/thickness_mm":1}},
+      {"id":"steps","label":"厚度阶梯","set":{"/finishes/0/thin_transmission/weight":1,"/finishes/1/thin_transmission/weight":1,"/finishes/2/thin_transmission/weight":1,"/finishes/0/thin_transmission/thickness_mm":0.5,"/finishes/1/thin_transmission/thickness_mm":1,"/finishes/2/thin_transmission/thickness_mm":2}}
+    ],
+    "patina": [
+      {"id":"bare","label":"裸金属","set":{"/finishes/0/coat":0,"/finishes/0/varnish/thickness_um":136}},
+      {"id":"clear","label":"无色界面","set":{"/finishes/0/coat":1,"/finishes/0/varnish/thickness_um":0}},
+      {"id":"thin","label":"薄漆 35 µm","set":{"/finishes/0/coat":1,"/finishes/0/varnish/thickness_um":35}},
+      {"id":"blue","label":"蓝漆 136 µm","set":{"/finishes/0/coat":1,"/finishes/0/varnish/thickness_um":136}},
+      {"id":"thick","label":"厚漆 260 µm","set":{"/finishes/0/coat":1,"/finishes/0/varnish/thickness_um":260}}
+    ],
+    "clay": [
+      {"id":"lambert","label":"Lambert","set":{"/finishes/0/diffuse_roughness":0,"/finishes/1/diffuse_roughness":0,"/finishes/2/diffuse_roughness":0}},
+      {"id":"eon","label":"EON","set":{"/finishes/0/diffuse_roughness":1,"/finishes/1/diffuse_roughness":0.93,"/finishes/2/diffuse_roughness":0.78}}
+    ]
+  },
+  "features": [
+    {"id":"alpha_layers","family":"M05","scene":"vitrail","kind":"output","disable":"/render/alpha_layers=false","scope":"GLB 裁剪与光源阴影，分离色片按中心深度排序并预乘合成。","source":"docs/features/alpha_layers/design.md"},
+    {"id": "nested_dielectric", "kind": "optics", "family": "M05", "scene": "orbis", "disable": "/optics/refraction=false", "probe": "/optics/probe=\"transmittance\"", "scope": "静态解析球与轴对齐盒。按严格包含关系切换介质，追踪菲涅尔反射、全反射、折射和按米的 RGB 吸收。关闭后保留吸收并匹配折射率。", "source": "https://www.pbr-book.org/4ed/Reflection_Models/Dielectric_BSDF"},
+    {"id": "projected_decals", "kind": "optics", "family": "M06", "scene": "orbis", "disable": "/optics/decals_enabled=false", "probe": "/optics/probe=\"coverage\"", "scope": "解析参考路径按图元和投影盒限定油墨，依次叠加底色、粗糙度、金属度和切向扰动。玻璃以覆盖率抽样，最多 32 层。", "source": "https://www.w3.org/TR/compositing-1/#simplealphacompositing"},
+    {"id": "stroke_history", "family": "R06", "scene": "passage", "kind": "output", "disable": "/render/stroke_history=0", "scope": "同一视图的前帧笔触。物体、深度、覆盖和邻域颜色限制历史重用。", "source": "docs/features/stroke_history/design.md"},
+    {"id": "seascape", "family": "V01", "scene": "headland", "kind": "output", "disable": "/render/environment=null", "scope": "按米和秒计算波面，程序体积云、单次散射近似和解析雾。", "source": "docs/features/seascape/design.md"},
+    {"id": "skin", "family": "M04", "scene": "gaze", "disable": "/finishes/0/skin/weight=0", "scope": "三波段表皮吸收与双瓣 GGX。眼睑漫射复用可见面扩散，未模拟体内随机游走。", "source": "https://www.omlc.org/news/jan98/skinoptics.html"},
+    {"id": "hair", "family": "M04", "scene": "gaze", "disable": "/finishes/1/hair/weight=0", "scope": "静态切线发束的 R、TT 与 TRT，按光学直径和 RGB 吸收积分。阴影仍为不透明覆盖。", "source": "https://www.pbr-book.org/4ed/Reflection_Models/Scattering_from_Hair"},
+    {"id": "cornea", "family": "M04", "scene": "gaze", "disable": "/finishes/2/cornea/weight=0", "scope": "双球面折射到虹膜平面，瞳孔直径以毫米调节。限带正投影虹膜贴图的球冠。", "source": "https://opg.optica.org/ao/abstract.cfm?uri=ao-46-26-6595"},
+    {
+      "id": "coat_coverage", "family": "M03", "scene": "patina",
+      "disable": "/finishes/0/coat=0",
+      "scope": "清漆面积覆盖率乘以线性 B 遮罩。强度归零后露出带法线的裸金属。",
+      "source": "https://academysoftwarefoundation.github.io/OpenPBR/index.html"
+    },
+    {
+      "id": "coat_absorption", "family": "M03", "scene": "patina",
+      "disable": "/finishes/0/varnish/thickness_um=0",
+      "scope": "固定折射率清漆内的双程 RGB 吸收。厚度归零仍有无色界面反射。",
+      "source": "https://www.pbr-book.org/4ed/Volume_Scattering/Transmittance"
+    },
+    {
+      "id": "dual_normals", "family": "M03", "scene": "patina",
+      "disable": "/finishes/0/varnish/normal_scale=0",
+      "scope": "底层 normalTexture 与顶层 RG 独立旋转和缩放，共用 UV0。关闭顶层扰动后沿几何法线反光。",
+      "source": "https://dev.epicgames.com/documentation/en-us/unreal-engine/using-dual-normals-with-clear-coat-in-unreal-engine"
+    },
+    {
+      "id": "eon", "family": "M01", "scene": "clay",
+      "disable": "/finishes/0/diffuse_roughness=0",
+      "scope": "按材质选择 EON 漫反射，零粗糙度回到 Lambert，白炉通道仅显示漫反射方向反照率。",
+      "source": "https://jcgt.org/published/0014/01/06/paper.pdf"
+    },
+    {
+      "id": "ior", "family": "M01", "scene": "wax",
+      "disable": "/finishes/0/ior=1.5",
+      "scope": "空气到介质的法向 F0。恢复到默认 1.5，不含复数金属折射率。",
+      "source": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_ior"
+    },
+    {
+      "id": "coat", "family": "M03", "scene": "lacquer",
+      "disable": "/finishes/0/coat=0",
+      "scope": "独立 GGX 清漆粗糙度，沿几何法线。未实现吸收或多重界面。",
+      "source": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_clearcoat"
+    },
+    {
+      "id": "flakes", "family": "M03", "scene": "lacquer",
+      "disable": "/finishes/0/flakes=0",
+      "scope": "UV 程序闪片。远景按足迹淡出，未匹配实测分布。",
+      "source": "https://www.johannes-guenther.net/carpaint/carpaint.pdf"
+    },
+    {
+      "id": "iridescence", "family": "M03", "scene": "film",
+      "disable": "/finishes/0/iridescence=0",
+      "scope": "单膜二阶干涉，膜厚单位 nm。未支持偏振和多层膜。",
+      "source": "https://belcour.github.io/blog/research/publication/2017/05/01/brdf-thin-film.html"
+    },
+    {
+      "id": "anisotropy", "family": "M03", "scene": "velvet",
+      "disable": "/finishes/1/anisotropy=0",
+      "scope": "各向异性 GGX 直射与切线旋转。环境项用三方向近似。",
+      "source": "https://jcgt.org/published/0003/02/03/"
+    },
+    {
+      "id": "sheen", "family": "M04", "scene": "velvet",
+      "disable": "/finishes/0/sheen=[0,0,0]",
+      "scope": "Charlie 绒光与简化遮蔽。无纤维几何。",
+      "source": "https://fpsunflower.github.io/ckulla/data/s2017_pbs_imageworks_sheen.pdf"
+    },
+    {
+      "id": "weave", "family": "M03", "scene": "velvet",
+      "disable": "/finishes/2/weave=0",
+      "scope": "UV 平纹经纬、方向与微法线近似。没有模拟纱线或布料运动。",
+      "source": "https://www.cs.cornell.edu/~srm/publications/TOG12-cloth.html"
+    },
+    {
+      "id": "thin_transmission", "family": "M04", "scene": "amber",
+      "disable": "/finishes/0/thin_transmission/weight=0",
+      "occluder": {"block": 0, "open_y": -0.8, "closed_y": 0.82},
+      "scope": "单方向灯背光，按给定毫米厚度和 RGB 消光系数计算透光量。限平面介质 GLB 或薄盒宽面，挡板投影仍不透明。",
+      "source": "https://www.pbr-book.org/4ed/Volume_Scattering/Transmittance"
+    },
+    {
+      "id": "subsurface", "family": "M04", "scene": "wax",
+      "disable": "/finishes/0/subsurface=0",
+      "scope": "屏幕空间两次 13 点扩散，可分别调 RGB 毫米长度。不含背光透射。",
+      "source": "https://www.iryoku.com/separable-sss/"
+    },
+    {
+      "id": "mirror", "family": "L09", "scene": "mirror",
+      "disable": "/finishes/0/mirror=0",
+      "scope": "一个静态盒的水平顶面，一次镜像视图。不含递归和曲面。",
+      "source": "https://dev.epicgames.com/documentation/unreal-engine/planar-reflections?application_version=4.27"
+    },
+    {
+      "id": "ggx_multiple_scattering", "kind": "shading", "family": "M01", "scene": "alloy",
+      "disable": "/render/shading/multiple_scattering=false",
+      "probe": "/render/shading/furnace=true",
+      "scope": "各向同性 GGX 方向反照率与多次散射补偿。可切换单位入射白炉。棚灯环境预滤波为近似。",
+      "source": "https://blog.selfshadow.com/2018/06/04/multi-faceted-part-2/"
+    },
+    {
+      "id": "cel", "kind": "shading", "family": "M01", "scene": "ink",
+      "disable": "/render/shading/tone=\"gooch\"",
+      "scope": "2 到 8 阶色块、阴影与图形化高光。切换到连续冷暖作为对照。",
+      "source": "https://markmark.net/npar/npar2000_lake_et_al.pdf"
+    },
+    {
+      "id": "gooch", "kind": "shading", "family": "M01", "scene": "draft",
+      "disable": "/render/shading/tone=\"cel\"",
+      "scope": "有符号余弦驱动冷暖插值，加入阴影和非线性对比。可与色阶互换。",
+      "source": "https://users.cs.northwestern.edu/~ago820/SIG98/abstract.html"
+    },
+    {
+      "id": "hatching", "kind": "shading", "family": "M01", "scene": "ink",
+      "disable": "/render/shading/hatch=0",
+      "scope": "物体空间双方向排线，远处按屏幕足迹衰减。未使用 tonal art map。",
+      "source": "https://gfx.cs.princeton.edu/pubs/Praun_2001_RH/index.php"
+    },
+    {
+      "id": "contours", "kind": "shading", "family": "P04", "scene": "draft",
+      "disable": "/render/shading/ink_width=0",
+      "scope": "几何覆盖率、线性深度与法线不连续处描线。屏幕空间，零宽度保留通道以便热调。",
+      "source": "https://www.sci.utah.edu/~kpotter/Library/Papers/saito%3A1990%3ACRDS/"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "velvet",
+  "title": "绒面与织锦",
+  "description": "酒红绒面、金色缎面、青色平纹。靠近观察经纬交替，转动高光比较布面方向。",
+  "physics": false,
+  "model": "velvet.glb",
+  "finishes": [
+    {
+      "name": "wine",
+      "sheen": [
+        1,
+        0.28,
+        0.37
+      ],
+      "sheen_roughness": 0.63,
+      "weave": 0.28,
+      "threads": 56
+    },
+    {
+      "name": "marigold",
+      "sheen": [
+        1,
+        0.65,
+        0.23
+      ],
+      "sheen_roughness": 0.35,
+      "anisotropy": 0.78,
+      "rotation": 1.57,
+      "weave": 0.64,
+      "threads": 51
+    },
+    {
+      "name": "lagoon",
+      "sheen": [
+        0.14,
+        0.7,
+        0.92
+      ],
+      "sheen_roughness": 0.55,
+      "anisotropy": 0.45,
+      "rotation": 0,
+      "weave": 0.92,
+      "threads": 47
+    }
+  ],
+  "camera": {
+    "target": [
+      0,
+      1.62,
+      0.2
+    ],
+    "yaw": 0.11,
+    "pitch": 0.095,
+    "distance": 7.4,
+    "fov_y_degrees": 33
+  },
+  "lighting": {
+    "sun": [
+      -1,
+      0.56,
+      0.42
+    ],
+    "intensity": 4.6,
+    "background": [
+      0.0006,
+      0.0008,
+      0.0012
+    ],
+    "shadow_extent": 3.8
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "finishes": true,
+    "width": 960,
+    "height": 600,
+    "exposure": -0.63,
+    "samples": 128,
+    "smooth": true
+  },
+  "geometry": {
+    "spheres": [],
+    "blocks": [
+      {
+        "center": [
+          0,
+          -0.12,
+          0
+        ],
+        "half_size": [
+          50,
+          0.12,
+          50
+        ],
+        "material": {
+          "base_color": [
+            0.026,
+            0.033,
+            0.05
+          ],
+          "roughness": 0.54,
+          "metallic": 0.15
+        }
+      }
+    ]
+  }
+}

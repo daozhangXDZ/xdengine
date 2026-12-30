@@ -1,0 +1,901 @@
+{
+  "short_profile": {
+    "startup_ms": {
+      "device": 12.296833999999999,
+      "first_frame_wait": 12.920959,
+      "session": 7.923875000000001
+    },
+    "gpu_valid": 90,
+    "host_wait_ms": 2.5527919999999997,
+    "host_submit_ms": 0.173917,
+    "frame_ms": 2.7214169999999998
+  },
+  "device": {
+    "adapter_limits": {
+      "attributes": 31,
+      "bindings": 65535,
+      "max_dimension": 16384,
+      "storage_bytes": 4294967295,
+      "workgroups": 65535
+    },
+    "backend": "Metal",
+    "depth32float_x4": true,
+    "device_limits": {
+      "attributes": 16,
+      "bindings": 1000,
+      "max_dimension": 8192,
+      "storage_bytes": 134217728,
+      "workgroups": 65535
+    },
+    "driver": null,
+    "driver_info": null,
+    "generation": 2,
+    "indirect_first_instance": {
+      "available": true,
+      "enabled": false,
+      "requested": false
+    },
+    "lost": false,
+    "name": "Apple M4 Pro",
+    "ray_query": {
+      "available": false,
+      "enabled": false,
+      "requested": false
+    },
+    "rgba16float_x4": true,
+    "timestamps": {
+      "available": true,
+      "enabled": false,
+      "requested": false
+    }
+  },
+  "recovery": {
+    "studio": {
+      "max_abs": 0.0,
+      "stale_rejected": true,
+      "physics_ticks": 0
+    },
+    "arcade": {
+      "max_abs": 0.0,
+      "stale_rejected": true,
+      "physics_ticks": 0
+    },
+    "passage": {
+      "max_abs": 0.0,
+      "stale_rejected": true,
+      "physics_ticks": 0
+    },
+    "crossing": {
+      "max_abs": 0.0,
+      "stale_rejected": true,
+      "physics_ticks": 196
+    }
+  },
+  "schedules": {
+    "studio": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Main",
+        "Display"
+      ],
+      "discardable_bytes": 1105920,
+      "peak_live_bytes": 5484544
+    },
+    "mirror": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Mirror",
+        "Main",
+        "Display"
+      ],
+      "discardable_bytes": 2211840,
+      "peak_live_bytes": 5668864
+    },
+    "wax": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Main",
+        "Horizontal",
+        "Vertical",
+        "Display"
+      ],
+      "discardable_bytes": 1105920,
+      "peak_live_bytes": 6221824
+    },
+    "ink": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Main",
+        "Contours",
+        "Display"
+      ],
+      "discardable_bytes": 1843200,
+      "peak_live_bytes": 6406144
+    },
+    "passage": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Main",
+        "Contours",
+        "Display",
+        "History"
+      ],
+      "discardable_bytes": 2580480,
+      "peak_live_bytes": 7327744
+    },
+    "headland": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Sun",
+        "Main",
+        "Display"
+      ],
+      "discardable_bytes": 1105920,
+      "peak_live_bytes": 5484544
+    },
+    "arcade": {
+      "beauty": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "depth_meters": {
+        "graph": {
+          "max_abs": 0,
+          "mae": 0.0
+        },
+        "retain": {
+          "max_abs": 0,
+          "mae": 0.0
+        }
+      },
+      "passes": [
+        "Bin",
+        "Sun",
+        "Local",
+        "Main",
+        "Display"
+      ],
+      "discardable_bytes": 1105920,
+      "peak_live_bytes": 7784448
+    },
+    "history": [
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      }
+    ]
+  },
+  "submission": {
+    "sweep": {
+      "beauty": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "depth_meters": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "normal": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "object_id": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "albedo": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "roughness": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "instances": 37,
+      "bytes": 7324,
+      "fallback": null
+    },
+    "camera": {
+      "beauty": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "depth_meters": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "normal": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "object_id": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "albedo": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "roughness": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "instances": 14,
+      "bytes": 3176,
+      "fallback": null
+    },
+    "arcade": {
+      "beauty": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "depth_meters": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "normal": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "object_id": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "albedo": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "roughness": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "instances": 14,
+      "bytes": 3248,
+      "fallback": null
+    },
+    "wax": {
+      "beauty": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "depth_meters": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "normal": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "object_id": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "albedo": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "roughness": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "instances": 5,
+      "bytes": 1160,
+      "fallback": null
+    },
+    "vitrail": {
+      "beauty": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "depth_meters": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "normal": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "object_id": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "albedo": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "roughness": {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      "instances": 6,
+      "bytes": 0,
+      "fallback": "transparent sorting"
+    },
+    "motion": [
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "max_abs": 0.000244140625,
+        "mae": 6.18122242115162e-09
+      },
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      }
+    ]
+  },
+  "lux": {
+    "paths": {
+      "all": [
+        2.0,
+        0.5,
+        1.0,
+        0.0
+      ],
+      "tiled": [
+        2.0,
+        0.5,
+        1.0,
+        0.0
+      ],
+      "clustered": [
+        2.0,
+        0.5,
+        1.0,
+        0.0
+      ]
+    },
+    "black_metal": 2.0,
+    "red": 0.425048828125,
+    "cutoff": 0.0
+  },
+  "photometry": {
+    "distances_m": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "linear": [
+      0.343994140625,
+      0.08599853515625,
+      0.0382080078125,
+      0.01375579833984375,
+      0.0,
+      0.0
+    ],
+    "expected_1m": 0.344032468788786,
+    "sum_residual": 6.103515625e-05,
+    "angles_deg": [
+      0,
+      8,
+      16,
+      23,
+      40
+    ],
+    "spot": [
+      0.343994140625,
+      0.343994140625,
+      0.2186279296875,
+      0.0,
+      0.0
+    ],
+    "shadows": {
+      "point": {
+        "visibility": [
+          1.0,
+          0.0
+        ],
+        "direct": [
+          0.0,
+          0.057403564453125
+        ]
+      },
+      "spot": {
+        "visibility": [
+          1.0,
+          0.0
+        ],
+        "direct": [
+          0.0,
+          0.057403564453125
+        ]
+      }
+    },
+    "cache": [
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "max_abs": 0.0009765625,
+        "mae": 2.1192762586805556e-08
+      }
+    ]
+  },
+  "lists": {
+    "0-tiled": {
+      "max_abs": 6.103515625e-05,
+      "mae": 5.983777186101703e-10,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 0,
+      "listed": 0,
+      "max": 0,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 0,
+      "p95": 0,
+      "list_bytes": 82560
+    },
+    "0-clustered": {
+      "max_abs": 6.103515625e-05,
+      "mae": 5.983777186101703e-10,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 0,
+      "listed": 0,
+      "max": 0,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 0,
+      "p95": 0,
+      "list_bytes": 1320960
+    },
+    "1-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 160,
+      "extra": 0,
+      "fallback_pairs": 0,
+      "listed": 160,
+      "max": 1,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 1,
+      "p95": 1,
+      "list_bytes": 82560
+    },
+    "1-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 2240,
+      "extra": 0,
+      "fallback_pairs": 0,
+      "listed": 2240,
+      "max": 1,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 1,
+      "p95": 1,
+      "list_bytes": 1320960
+    },
+    "64-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 4640,
+      "extra": 1073,
+      "fallback_pairs": 0,
+      "listed": 5713,
+      "max": 55,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 33,
+      "p95": 51,
+      "list_bytes": 82560,
+      "overflow_pixels": 0
+    },
+    "64-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 30723,
+      "extra": 4506,
+      "fallback_pairs": 0,
+      "listed": 35229,
+      "max": 32,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 12,
+      "p95": 24,
+      "list_bytes": 1320960,
+      "overflow_pixels": 0
+    },
+    "256-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 8506,
+      "extra": 3135,
+      "fallback_pairs": 0,
+      "listed": 11641,
+      "max": 119,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 69,
+      "p95": 108,
+      "list_bytes": 82560
+    },
+    "256-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 50793,
+      "extra": 14062,
+      "fallback_pairs": 0,
+      "listed": 64855,
+      "max": 42,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 28,
+      "p95": 40,
+      "list_bytes": 1320960
+    },
+    "1024-tiled": {
+      "max_abs": 0.0009765625,
+      "mae": 1.146089878564297e-08,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 28989,
+      "listed": 0,
+      "max": 401,
+      "missing": 0,
+      "overflow_cells": 160,
+      "p50": 229,
+      "p95": 388,
+      "list_bytes": 82560,
+      "overflow_pixels": 35778
+    },
+    "1024-clustered": {
+      "max_abs": 0.0009765625,
+      "mae": 1.146089878564297e-08,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 159725,
+      "extra": 44295,
+      "fallback_pairs": 1868,
+      "listed": 204020,
+      "max": 140,
+      "missing": 0,
+      "overflow_cells": 18,
+      "p50": 83,
+      "p95": 121,
+      "list_bytes": 1320960,
+      "overflow_pixels": 409
+    },
+    "sparse-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 589,
+      "compared": 19159,
+      "extra": 19003,
+      "fallback_pairs": 0,
+      "listed": 38162,
+      "max": 115,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 60,
+      "p95": 89,
+      "list_bytes": 303924
+    },
+    "sparse-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 9424,
+      "compared": 83336,
+      "extra": 84557,
+      "fallback_pairs": 0,
+      "listed": 167893,
+      "max": 42,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 18,
+      "p95": 41,
+      "list_bytes": 4862784
+    },
+    "glass-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 589,
+      "compared": 10992,
+      "extra": 2398,
+      "fallback_pairs": 0,
+      "listed": 13390,
+      "max": 35,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 23,
+      "p95": 31,
+      "list_bytes": 303924
+    },
+    "glass-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 9424,
+      "compared": 78619,
+      "extra": 9669,
+      "fallback_pairs": 0,
+      "listed": 88288,
+      "max": 15,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 12,
+      "p95": 13,
+      "list_bytes": 4862784
+    },
+    "near-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 1039,
+      "extra": 164,
+      "fallback_pairs": 0,
+      "listed": 1203,
+      "max": 15,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 7,
+      "p95": 12,
+      "list_bytes": 82560
+    },
+    "near-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 10639,
+      "extra": 164,
+      "fallback_pairs": 0,
+      "listed": 10803,
+      "max": 15,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 4,
+      "p95": 5,
+      "list_bytes": 1320960
+    },
+    "overflow-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 1,
+      "cells": 160,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 4640,
+      "listed": 0,
+      "max": 55,
+      "missing": 0,
+      "overflow_cells": 160,
+      "p50": 33,
+      "p95": 51,
+      "list_bytes": 1280,
+      "overflow_pixels": 35778
+    },
+    "overflow-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 1,
+      "cells": 2560,
+      "compared": 0,
+      "extra": 22,
+      "fallback_pairs": 30723,
+      "listed": 22,
+      "max": 32,
+      "missing": 0,
+      "overflow_cells": 2476,
+      "p50": 12,
+      "p95": 24,
+      "list_bytes": 20480,
+      "overflow_pixels": 35778
+    },
+    "packed-tiled": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 160,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 50176,
+      "listed": 0,
+      "max": 1024,
+      "missing": 0,
+      "overflow_cells": 100,
+      "p50": 1024,
+      "p95": 1024,
+      "list_bytes": 82560
+    },
+    "packed-clustered": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 128,
+      "cells": 2560,
+      "compared": 0,
+      "extra": 0,
+      "fallback_pairs": 100352,
+      "listed": 0,
+      "max": 1024,
+      "missing": 0,
+      "overflow_cells": 200,
+      "p50": 0,
+      "p95": 1024,
+      "list_bytes": 1320960
+    },
+    "native": {
+      "max_abs": 0,
+      "mae": 0.0,
+      "capacity": 32,
+      "cells": 36480,
+      "compared": 430569,
+      "extra": 64877,
+      "fallback_pairs": 0,
+      "listed": 495446,
+      "max": 30,
+      "missing": 0,
+      "overflow_cells": 0,
+      "p50": 12,
+      "p95": 23,
+      "list_bytes": 4815360
+    }
+  }
+}
