@@ -17,7 +17,7 @@
 ## 验证与交接
 
 - AC-1 [物理测试](../../../crates/xd-physics/src/motion/tests.rs)按三种频率逐步比较到休眠，并覆盖步距两端、支撑脚速度和膝关节长度。
-- AC-2 同一测试比较半步插值和重放。[线性检查](../../../scripts/check-crossing.py)核对前景遮挡、等深处阴影变化与骨盆像素位移。[浏览器检查](../../../scripts/smoke.mjs)往返定位第 0 和 196 步。
+- AC-2 同一测试比较半步插值和重放。[线性检查](../../../scripts/check-crossing.py)核对前景遮挡、等深处阴影变化与骨盆像素位移。[浏览器检查](../../../scripts/smoke.mjs)往返定位第 0 和 196 步。定位到休眠之后时，滑杆与读数显示实际结束的模拟步。另在第 82 步校验切换环境光后控制值不变。
 - AC-3 [场景单测](../../../crates/xd-scene/src/motion.rs)检查输入失败，原有 [kinetic 物理测试](../../../crates/xd-physics/src/lib.rs)覆盖弹跳休眠、长暂停和插值隔离。
 
 [实测与命令](../../baselines/crossing.md)包含原生和浏览器回放。修改部件顺序时同步检查 `object_id` 中骨盆的编号和运动像素选区。

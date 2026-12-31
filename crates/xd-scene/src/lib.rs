@@ -1,6 +1,8 @@
 //! Render-independent scene data. Metres, right-handed, Y up, linear sRGB.
 mod pipeline;
 pub use pipeline::*;
+mod ibl;
+pub use ibl::*;
 mod environment;
 pub use environment::Environment;
 mod config;

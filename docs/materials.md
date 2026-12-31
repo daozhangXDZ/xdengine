@@ -40,7 +40,7 @@ M1 的材质接口只描述线性基础色、粗糙度、金属度。GLB 可带�
 
 ## 哪些更高精度的方案值得替换当前近似
 
-- **车漆与光照一起升级。** [Kneiphof 与 Klein，CGF 2025](https://bigs.cs.uni-bonn.de/publications/kneiphof-2025-real) 把离散微面闪点接到动态环境图过滤。文中依赖近似均匀的辐亮度分区，预过滤环境图存储约为光滑材质方案的两倍。现在的解析光箱尚无 HDR 纹理预积分。下一批先用带窄亮条的 HDR 灯箱，固定相机转灯，测涂层亮度、闪点数和跨帧方差，再决定替换 UV 单元模型。
+- **车漆与光照一起升级。** [Kneiphof 与 Klein，CGF 2025](https://bigs.cs.uni-bonn.de/publications/kneiphof-2025-real) 把离散微面闪点接到动态环境图过滤。文中依赖近似均匀的辐亮度分区，预过滤环境图存储约为光滑材质方案的两倍。基础材质已有 [HDR 预滤](baselines/ibl.md)，车漆仍用解析光箱。下一批先用带窄亮条的 HDR 灯箱，固定相机转灯，测涂层亮度、闪点数和跨帧方差，再决定替换 UV 单元模型。
 - **布料正面和逆光分开测。** [Yu 等，SIGGRAPH Asia 2025](https://research.nvidia.com/labs/rtr/publication/yu2025realistic/) 用光线与波动模拟拟合纱束，并对缝隙衍射建模。当前数据只有切线方向和规则平纹。只有在物理纱宽、纱束光学参数及透射有校准样例时，才有条件比较。优先用同一块绸缎的正面、逆光和缩小图检查两条路线，禁止用表面绒光替代透射。
 - **绒光层的能量。** [OpenPBR，SIGGRAPH 2025 课程](https://blog.selfshadow.com/publications/s2025-shading-course/openpbr/s2025_pbs_openpbr_notes_v1.3.pdf#page=51) 描述体散射的纤维状微片层。当前 Charlie 直接光使用简化 Neubelt 可见性，环境和底层衰减使用经验拟合。下一步先在恒定白环境下积分出各粗糙度的方向反照率，比较掠射角能量，再决定是否增加查找表。当前未通过完整白炉验证。
 - **蜡、皮肤与薄板。** 屏幕方案和[基于介质的 BSSRDF](subsurface-research.md)共同保留，前者用于侧光下的可见面，后者用于离线反射、透射和厚度对照。把像素上的扩散长度与物理平均自由程混用会导致错误的尺度。

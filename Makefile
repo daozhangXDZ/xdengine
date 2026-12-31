@@ -28,6 +28,7 @@ gpu-test:
 	python3 scripts/check-optics.py
 	python3 scripts/check-crossing.py
 	python3 scripts/check-pipeline.py
+	python3 scripts/check-ibl.py
 
 web:
 	./scripts/build-web.sh
@@ -49,8 +50,15 @@ movie:
 	./scripts/record-crossing.sh
 
 demos:
-	@for id in gaze orbis passage headland vitrail arcade; do \
+	@for id in gaze orbis passage headland vitrail arcade laguna; do \
 		./xd render $$id --out artifacts/demos/$$id.png --linear artifacts/demos/$$id.pfm || exit 1; \
+	done
+	./xd render laguna --set /render/ibl=null --out artifacts/demos/laguna-off.png
+	./xd render laguna --set /render/ibl/local_hits=false --out artifacts/demos/laguna-distant.png
+	./xd render laguna --set '/render/ibl/source/file="studio_small_09.hdr"' --out artifacts/demos/laguna-studio.png
+	./xd render laguna --set '/render/ibl/quality="balanced"' --set '/render/ibl/diffuse="sh9"' --out artifacts/demos/laguna-balanced.png
+	@for channel in irradiance ibl_diffuse ibl_specular; do \
+		./xd render laguna --set "/render/channel=\"$$channel\"" --out artifacts/demos/laguna-$$channel.png --linear artifacts/demos/laguna-$$channel.pfm || exit 1; \
 	done
 	./xd render arcade --set '/render/channel="local_lux"' --out artifacts/demos/arcade-lux.png --linear artifacts/demos/arcade-lux.pfm
 	./xd render arcade --set /lighting/local=[] --out artifacts/demos/arcade-off.png

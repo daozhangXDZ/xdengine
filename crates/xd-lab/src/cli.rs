@@ -12,7 +12,7 @@ mod audit;
 #[path = "sequence.rs"]
 mod sequence;
 use xd_rhi::Gpu;
-use xd_scene::{MAX_GLB_BYTES, Model, SceneFile, load_glb};
+use xd_scene::{MAX_GLB_BYTES, MAX_HDR_BYTES, Model, Panorama, SceneFile, load_glb};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 pub fn main() {
@@ -166,7 +166,8 @@ fn run() -> Result<Value> {
                 json!({"adapter":gpu.adapter.get_info().name,"backend":format!("{:?}",caps.backend),
                     "max_texture_dimension_2d":caps.max_dimension,"max_pixels":4194304,
                     "device":gpu.report(),"hardware_ray_query_enabled":false, "timestamps_enabled":false,
-                    "forward":{"channels":["beauty","direct","albedo","normal","roughness","depth","coat_normal","coverage","thickness","diffuse_furnace","object_id","motion","depth_meters","reprojection","local_visibility","light_count","local_lux"],
+                    "forward":{"channels":["beauty","direct","albedo","normal","roughness","depth","coat_normal","coverage","thickness","diffuse_furnace","object_id","motion","depth_meters","reprojection","local_visibility","light_count","local_lux","irradiance","ibl_diffuse","ibl_specular"],
+                        "ibl":{"sources":["constant","lobe","hdr"],"diffuse":["sh9","cosine"],"quality":["balanced","high"],"hdr_max_bytes":MAX_HDR_BYTES,"local_hits":{"shapes":["sphere","block"],"max_static":32},"fallback":"studio"},
                         "shading":["standard","ggx","illustration"],"tones":["cel","gooch"],
                         "pipeline":{"schedule":["fixed","graph"],"lights":["all","tiled","clustered"],"max_lights":1024,"local_shadow_views":24,"submission":["direct","indirect"],"store":["discard","retain"]},"glb_alpha":["OPAQUE","MASK","BLEND"],"stroke_history_max_instances":2048,"environment":{"cloud_steps_max":32,"water":true},
                         "formats":["png","pfm"],"finishes":ids,"max_finishes":256,"max_mirrors":1,"glb_max_bytes":MAX_GLB_BYTES,"max_shapes":4096},
@@ -186,6 +187,7 @@ fn run() -> Result<Value> {
     let (mut value, base) = read_config(&input)?;
     // Materialize only optional defaults whose paths are part of the public contract.
     if let Some(r) = value.get_mut("render").and_then(Value::as_object_mut) {
+        r.entry("ibl").or_insert(Value::Null);
         let defaults = json!(xd_scene::PipelineOptions::default());
         if let Some(opts) = r
             .entry("pipeline")
@@ -269,7 +271,7 @@ fn run() -> Result<Value> {
     }
     let file: SceneFile = serde_json::from_value(value)?;
     file.validate()?;
-    let model = if let Some(name) = &file.model {
+    let mut model = if let Some(name) = &file.model {
         let path = base.join(name);
         let mut bytes = Vec::new();
         fs::File::open(&path)
@@ -280,13 +282,32 @@ fn run() -> Result<Value> {
     } else {
         Model::default()
     };
+    if let Some(name) = file.hdr_name() {
+        let path = base.join(name);
+        match fs::File::open(&path) {
+            Ok(input) => {
+                let mut bytes = Vec::new();
+                input
+                    .take(MAX_HDR_BYTES as u64 + 1)
+                    .read_to_end(&mut bytes)?;
+                model.panorama = Some(
+                    Panorama::decode(name, &bytes)
+                        .map_err(|e| format!("{}: {e}", path.display()))?,
+                );
+            }
+            Err(e)
+                if e.kind() == io::ErrorKind::NotFound
+                    && !matches!(cmd, "validate" | "inspect") => {}
+            Err(e) => return Err(format!("{}: {e}", path.display()).into()),
+        }
+    }
     file.validate_model(&model)?;
     if cmd == "validate" {
         return Ok(json!({"id":file.id,"valid":true}));
     }
     if cmd == "inspect" {
         return Ok(
-            json!({"scene":file,"primitives":model.primitives.iter().map(|p|json!({
+            json!({"scene":file,"hdr_size":model.panorama.as_ref().map(|m|[m.width(),m.width()/2]),"primitives":model.primitives.iter().map(|p|json!({
             "material_name":p.material_name,"finish":file.finish_index(p),"vertices":p.mesh.vertices.len(),"indices":p.mesh.indices.len(),"instances":p.transforms.len(),
             "bounds":[p.mesh.bounds.min,p.mesh.bounds.max],"textures":p.textures,"samplers":p.samplers,"alpha":p.alpha
         })).collect::<Vec<_>>(),"images":model.images.iter().map(|i|[i.width,i.height]).collect::<Vec<_>>()}),
@@ -353,7 +374,7 @@ fn run() -> Result<Value> {
             session.seek(n)?;
         }
         session.render(&gpu, &view)?;
-        let a = sequence::linear_pixels(&gpu, session.linear().unwrap())?;
+        let a = sequence::linear_pixels(&gpu, &session)?;
         let before = session.stats();
         drop(view);
         drop(target);
@@ -366,7 +387,7 @@ fn run() -> Result<Value> {
         }
         let mut fresh = session.rebuild(&other, format, &model)?;
         fresh.render(&other, &target_view)?;
-        let b = sequence::linear_pixels(&other, fresh.linear().unwrap())?;
+        let b = sequence::linear_pixels(&other, &fresh)?;
         let mut max = 0.0f32;
         for (x, y) in a.iter().flatten().zip(b.iter().flatten()) {
             let delta = (x - y).abs();
@@ -476,7 +497,7 @@ fn run() -> Result<Value> {
         sequence::write_sdr(&out, width, height, &bytes)?;
         result["png"] = json!(out);
         if let Some(path) = linear {
-            let rgb = sequence::linear_pixels(&gpu, session.linear().ok_or("missing HDR output")?)?;
+            let rgb = sequence::linear_pixels(&gpu, &session)?;
             sequence::write_pfm(&path, width, height, &rgb)?;
             result["pfm"] = json!(path);
         }

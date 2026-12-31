@@ -1,13 +1,15 @@
 # XD Engine
 
-Rust 3D 渲染与物理引擎，Web 优先。**默认实时光栅，静止停帧，按需切换路径追踪。** 浏览器、原生 CLI 和脚本共用版本化场景与渲染会话。22 个 Demo 覆盖 GLB、材质、照明、插画、运动、环境和双视图输出。可从[成像实测](docs/baselines/imaging.md)查看数值与复现条件。
+Rust 3D 渲染与物理引擎，Web 优先。**默认实时光栅，静止停帧，按需切换路径追踪。** 浏览器、原生 CLI 和脚本共用版本化场景与渲染会话。23 个 Demo 覆盖 GLB、材质、照明、插画、运动、环境和双视图输出。可从[成像实测](docs/baselines/imaging.md)查看数值与复现条件。
 
-**当前进度**见[路线图](docs/roadmap.md)。M0–M5 已有单机可重放基线。打开[星仪长廊](http://127.0.0.1:8080/?scene=arcade)逐灯调光、切换分簇和全灯，或查看[帧图与多灯实测](docs/baselines/pipeline.md)。下一项为 M6 HDR 环境照明。用 `./xd roadmap` 查计划，用 `./xd features` 查可运行实验，用 `./xd docs` 查验收条件和限制。
+**当前进度**见[路线图](docs/roadmap.md)。M0–M5 已有单机可重放基线。打开[星仪长廊](http://127.0.0.1:8080/?scene=arcade)逐灯调光、切换分簇和全灯，或查看[帧图与多灯实测](docs/baselines/pipeline.md)。M6 已有 [HDR 环境照明实测](docs/baselines/ibl.md)，下一项为漫反射探针。用 `./xd roadmap` 查计划，用 `./xd features` 查可运行实验，用 `./xd docs` 查验收条件和限制。
 
 [按功能查看需求与技术设计](docs/features/README.md) · [Agent 与 CLI](docs/agent-api.md) · [场景 Schema](docs/scene.schema.json) · [材质实测](docs/baselines/materials.md) · [M1 实测](docs/baselines/m1.md) · [架构](docs/architecture.md) · [路线图](docs/roadmap.md) · [文档索引](docs/README.md) · [协作约定](AGENTS.md)
 
-| [白炉棋局](http://127.0.0.1:8080/?scene=alloy) | [深海小艇](http://127.0.0.1:8080/?scene=ink) | [冷暖制图](http://127.0.0.1:8080/?scene=draft) |
+| [泻湖余晖](http://127.0.0.1:8080/?scene=laguna) | [星仪长廊](http://127.0.0.1:8080/?scene=arcade) | [泻湖余晖 · 对照方法](docs/baselines/ibl.md) |
 | --- | --- | --- |
+| ![威尼斯日落中的金属和陶瓷](web/preview/laguna.png) | ![灯光分簇](web/preview/arcade.png) | ![同机位柔光摄影棚](docs/baselines/ibl/studio.png) |
+| [白炉棋局](http://127.0.0.1:8080/?scene=alloy) | [深海小艇](http://127.0.0.1:8080/?scene=ink) | [冷暖制图](http://127.0.0.1:8080/?scene=draft) |
 | ![GGX](web/preview/alloy.png) | ![色阶与排线](web/preview/ink.png) | ![冷暖与结构线](web/preview/draft.png) |
 | [虹膜微距](http://127.0.0.1:8080/?scene=gaze) | [晶潮标本](http://127.0.0.1:8080/?scene=orbis) | [镂金叠色](http://127.0.0.1:8080/?scene=vitrail) |
 | ![皮肤、发束和瞳孔](web/preview/gaze.png) | ![嵌套介质与贴花](web/preview/orbis.png) | ![透空和混色](web/preview/vitrail.png) |
@@ -22,7 +24,7 @@ Rust 3D 渲染与物理引擎，Web 优先。**默认实时光栅，静止停帧
 | [琥珀光屏](http://127.0.0.1:8080/?scene=amber) | [铜色矩阵](http://127.0.0.1:8080/?scene=sweep) | [弹跳阵列](http://127.0.0.1:8080/?scene=kinetic) |
 | ![薄片背光](web/preview/amber.png) | ![材质矩阵](web/preview/sweep.png) | ![物理阵列](web/preview/kinetic.png) |
 
-运行 `make serve` 后点击场景名。先在「虹膜微距」切换预设，比较皮肤、发束和角膜，再在「晶潮标本」切换纯水吸收、折射与贴花。转动「穿越潮闸」检查栅栏边缘。拖动「岬角晨光」的时间，或在[双眼回放](http://127.0.0.1:8080/review.html)暂停「过桥信使」，逐帧检查碰撞。机位、场景配置和检查方法见[接口手册](docs/agent-api.md)。
+运行 `make serve` 后点击场景名。在「泻湖余晖」切换实拍日落与摄影棚，关闭近场反射，观察铬球中前排瓷球的变化。先在「虹膜微距」切换预设，比较皮肤、发束和角膜，再在「晶潮标本」切换纯水吸收、折射与贴花。转动「穿越潮闸」检查栅栏边缘。拖动「岬角晨光」的时间，或在[双眼回放](http://127.0.0.1:8080/review.html)暂停「过桥信使」，逐帧检查碰撞。机位、场景配置和检查方法见[接口手册](docs/agent-api.md)。
 
 ## 用配置驱动引擎
 
@@ -83,6 +85,7 @@ make serve
 | [绒面与织锦](http://127.0.0.1:8080/?scene=velvet) | [velvet.json](web/scenes/velvet.json) | 分别选 wine、marigold、lagoon，调绒光强度、切线旋转和经纬起伏 |
 | [琥珀光屏](http://127.0.0.1:8080/?scene=amber) | [amber.json](web/scenes/amber.json) · [GLB](web/scenes/amber.glb) | 对照 0.5、1、2 mm 蜡片与等厚组，升降挡板看背光投影，关闭透射检查叶影消失 |
 | [彩蜡浮雕](http://127.0.0.1:8080/?scene=wax) | [wax.json](web/scenes/wax.json) | 调整 RGB 扩散距离，检查侧光凹槽与窄高光，切换直接光查看明暗交界 |
+| [泻湖余晖](http://127.0.0.1:8080/?scene=laguna) | [laguna.json](web/scenes/laguna.json) | 切换实拍 HDR、预滤档位和漫射算法，检查三项环境读回与局部反射 |
 | [白炉棋局](http://127.0.0.1:8080/?scene=alloy) | [alloy.json](web/scenes/alloy.json) | 勾选白炉后开关多次散射，检查后一排最粗糙棋子的亮度和前排有色衰减 |
 | [深海小艇](http://127.0.0.1:8080/?scene=ink) | [ink.json](web/scenes/ink.json) | 切换色阶数、墨线宽度和排线频率，转动镜头看艇身和尾桨 |
 | [冷暖制图](http://127.0.0.1:8080/?scene=draft) | [draft.json](web/scenes/draft.json) | 同机位切换色阶和冷暖，关掉排线与描边检查镜筒，关闭插画模式恢复普通光照 |
@@ -99,12 +102,12 @@ make serve
 | `make docs` | 从需求和技术设计更新[功能索引](docs/features/README.md)及 CLI 使用的 JSON |
 | `make check` | 文档、预算算例、格式、Clippy、Rust 单测、GLB 异常输入、CLI 契约、Naga 及 Wasm 编译 |
 | `make gpu-test` | 原生像素、线性 HDR、材质逐项开关、白炉积分、互易性、轮廓与排线、法向反射率、跨轮廓扩散、薄片消光和遮挡、历史、非对齐读回、物理和阴影缓存、嵌套介质、镂空投影、运动与重投影、环境、双眼视差和 PQ 色卡 |
-| `make demos` | 输出 22 个场景 PNG、材质及插画开关、白炉对照和线性 PFM 到 `artifacts/demos/` |
+| `make demos` | 输出 23 个场景 PNG、材质及插画开关、白炉对照和线性 PFM 到 `artifacts/demos/` |
 | `make movie` | 用 ffmpeg 从两眼同步序列重新生成本站 30 fps 无声示例及轨迹 |
 | `make capture` | 原生参考路径 1440 × 900、512 SPP 离屏截图 |
 | `make bench` | 日光展台动态相机，输出每帧测量和分位数 |
 | `make web` | 构建 `web/pkg/` 中的 Wasm 与绑定 |
-| `make smoke` | Playwright 在临时本地端口自动检查 22 个场景、切换、空闲、像素、窄屏和离线回退 |
+| `make smoke` | Playwright 在临时本地端口自动检查 23 个场景、切换、空闲、像素、窄屏和离线回退 |
 
 浏览器测试另需 Node 22 与 npm。运行演示本身不需要 npm。
 

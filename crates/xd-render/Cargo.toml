@@ -9,6 +9,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+half = "2"
 serde_json.workspace = true
 xd-rhi.workspace = true
 xd-scene.workspace = true

@@ -9,6 +9,7 @@ use xd_scene::{
 
 mod finish;
 mod graph;
+mod ibl;
 mod indirect;
 mod lights;
 mod timer;
@@ -118,6 +119,9 @@ impl Frame {
             Channel::LightCount => 14.,
             Channel::LocalVisibility => 15.,
             Channel::LocalLux => 16.,
+            Channel::Irradiance => 17.,
+            Channel::IblDiffuse => 18.,
+            Channel::IblSpecular => 19.,
         };
         Self {
             vp: camera.view_projection(aspect).to_cols_array_2d(),
@@ -773,6 +777,7 @@ pub struct Forward {
     sphere_count: usize,
     generations: Vec<u32>,
     last_view: Option<(Frame, Shading)>,
+    linear_scale: f32,
 }
 
 impl Forward {
@@ -785,11 +790,22 @@ impl Forward {
         file.validate()?;
         file.validate_model(model)?;
         let device = &gpu.device;
+        let ibl = file
+            .render
+            .ibl
+            .as_ref()
+            .and_then(|config| ibl::Maps::new(gpu, config, model, &file.geometry));
+        if file.render.channel.is_ibl() && ibl.is_none() {
+            return Err("IBL diagnostic requires a loaded environment".into());
+        }
         let module = device.create_shader_module(w::ShaderModuleDescriptor {
             label: Some("XD Forward"),
-            source: w::ShaderSource::Wgsl(lights::shader(
-                !file.lighting.local.is_empty()
-                    || file.render.pipeline.lights != xd_scene::LightMode::All,
+            source: w::ShaderSource::Wgsl(ibl::shader(
+                lights::shader(
+                    !file.lighting.local.is_empty()
+                        || file.render.pipeline.lights != xd_scene::LightMode::All,
+                ),
+                ibl.is_some(),
             )),
         });
         let layers = Layers::new(device, file);
@@ -824,7 +840,7 @@ impl Forward {
                 None,
             )
         });
-        let lut = matches!(shading, Shading::Ggx { .. }).then(|| {
+        let lut = (ibl.is_some() || matches!(shading, Shading::Ggx { .. })).then(|| {
             device.create_buffer_init(&w::util::BufferInitDescriptor {
                 label: Some("GGX directional albedo"),
                 contents: GGX_LUT,
@@ -868,17 +884,15 @@ impl Forward {
         let diffusion = layers.sss.then(|| {
             ["horizontal", "vertical"].map(|name| super::pipeline(device, &module, name, HDR, None))
         });
-        let environment = file
-            .render
-            .environment
-            .is_some()
-            .then(|| targets::environment_pipeline(device, &module));
+        let environment = (outdoors || ibl.is_some())
+            .then(|| targets::environment_pipeline(device, &module, ibl.is_some()));
         let policy = file.render.pipeline;
         for b in &mut batches {
             b.hide = policy.hide_instances;
         }
         let (indirect, fallback) = indirect::Indirect::create(gpu, &mut batches, policy);
         let passes = Passes {
+            ibl,
             rig: lights::Rig::create(device, file, &depth),
             policy,
             timer: timer::Timer::new(device),
@@ -931,6 +945,7 @@ impl Forward {
         stats.ggx_lut_bytes = passes.lut.as_ref().map_or(0, w::Buffer::size);
         stats.finish_bytes = passes.layers.table.size();
         let layout = graph::Layout {
+            ibl_bytes: passes.ibl.as_ref().map_or(0, |maps| maps.bytes),
             size: [file.render.width, file.render.height],
             epoch: graph::next_epoch(),
             schedule: policy.schedule,
@@ -963,6 +978,7 @@ impl Forward {
             sphere_count: file.geometry.spheres.len(),
             generations: file.geometry.block_generations.clone(),
             last_view: None,
+            linear_scale: 1.,
             last_shadow: None,
         })
     }
@@ -1000,8 +1016,9 @@ impl Forward {
             + usize::from(self.passes.environment.is_some())
             + usize::from(self.passes.contours.is_some())
             + 2 * usize::from(self.passes.diffusion.is_some());
-        let compute =
-            2 * usize::from(self.indirect.is_some()) + 2 * usize::from(self.layout.grid_bytes > 0);
+        let compute = 2 * usize::from(self.indirect.is_some())
+            + 2 * usize::from(self.layout.grid_bytes > 0)
+            + usize::from(self.passes.ibl.is_some());
         json!({"graph":self.plans[self.active].report,
             "compiled":{"render":raster,"compute":compute},
             "lights":policy.lights,"grid":policy.grid(self.layout.size),"list_bytes":self.layout.grid_bytes,
@@ -1010,6 +1027,9 @@ impl Forward {
             "submission":if self.indirect.is_some(){"indirect"}else{"direct"},
             "direct_fallback":self.fallback,"indirect_bytes":self.layout.indirect_bytes,
             "candidates":self.stats.instances,"submitted_instances":if policy.hide_instances{0}else{self.stats.instances}})
+    }
+    pub fn ibl_report(&self) -> Option<&Value> {
+        self.passes.ibl.as_ref().map(|maps| &maps.report)
     }
     pub fn list_buffer(&self) -> Option<&w::Buffer> {
         self.targets
@@ -1025,6 +1045,11 @@ impl Forward {
     pub fn stats(&self) -> Stats {
         self.stats
     }
+    /// Multiply stored RGB by this factor to recover the last frame's linear values.
+    pub fn linear_scale(&self) -> f32 {
+        self.linear_scale
+    }
+    /// The underlying HDR texture. See `linear_scale` before consuming its RGB.
     pub fn linear(&self) -> &w::Texture {
         &self.targets.hdr
     }
@@ -1097,6 +1122,34 @@ impl Forward {
             frame.ocean = [1., f32::from(env.water), env.sea_level_m, env.wave_strength];
             frame.absorption = Vec3::from(env.absorption_per_m).extend(0.).into();
             frame.waves = env.waves();
+        }
+        self.linear_scale = 1.;
+        if let Some(maps) = &self.passes.ibl {
+            let cfg = r.ibl.as_ref().ok_or("IBL layout changed, reload scene")?;
+            if r.channel == Channel::Beauty || r.channel.is_ibl() {
+                let direct = r.channel == Channel::Beauty
+                    && (file.lighting.intensity > 0. || !file.lighting.local.is_empty());
+                self.linear_scale =
+                    ibl::linear_scale(maps.peak, cfg.intensity, r.pipeline.ambient_scale, direct);
+            }
+            let (s, c) = cfg.rotation_deg.to_radians().sin_cos();
+            frame.inv_projection = Mat4::from_cols_array_2d(&frame.vp)
+                .inverse()
+                .to_cols_array_2d();
+            frame.weather = [c, s, cfg.intensity, f32::from(cfg.background)];
+            frame.ocean = [
+                (maps.levels - 1) as f32,
+                f32::from(cfg.diffuse == xd_scene::DiffuseFilter::Cosine),
+                if cfg.local_hits && !r.pipeline.hide_instances {
+                    (scene.spheres.len() + scene.blocks.len()).min(32) as f32
+                } else {
+                    0.
+                },
+                self.linear_scale,
+            ];
+            if r.shading == Shading::default() {
+                frame.style[0] = 1.;
+            }
         }
         frame.view = [r.width as f32, r.height as f32, r.stroke_history, 0.];
         frame.previous = frame.vp;
@@ -1179,7 +1232,10 @@ impl Forward {
         gpu.queue
             .write_buffer(&self.passes.uniform, 0, bytes_of(&frame));
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
-        let [r, g, b] = file.lighting.background.map(f64::from);
+        let [r, g, b] = file
+            .lighting
+            .background
+            .map(|value| f64::from(value) / f64::from(self.linear_scale));
         let bg = if frame.info[0] >= 10. {
             w::Color::TRANSPARENT
         } else {

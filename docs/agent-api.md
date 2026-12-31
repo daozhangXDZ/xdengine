@@ -80,7 +80,7 @@ stem.with_suffix(".json").write_text(json.dumps(xd("inspect", scene)["scene"], i
 xd("render", scene, "--out", str(stem.with_suffix(".png")), "--linear", str(stem.with_suffix(".pfm")))
 ```
 
-该示例保留模型引用。重放时让 GLB 与配置相邻，或从 `web/scenes/` 通过 stdin 送入 JSON。后期实验的内存预估用 `python3 scripts/pipeline-budget.py --capacity 16`。该工具只做算术估计，不申请设备或更改渲染器。
+该示例保留模型引用。重放时让 GLB、HDR 与配置相邻，或从 `web/scenes/` 通过 stdin 送入 JSON。后期实验的内存预估用 `python3 scripts/pipeline-budget.py --capacity 16`。该工具只做算术估计，不申请设备或更改渲染器。
 
 ## 2. 配置、脚本和回放
 
@@ -374,3 +374,44 @@ console.log(restored.device_generation, restored.pipeline)
 `stats.pipeline` 记录实际策略、编译的绘制与计算管线数量、候选实例、提交实例、附加缓冲字节、当前投影视图数与更新数。全隐藏时保留候选数，`submitted_instances` 和 `raster.triangles` 为零。每次装载或实际改变尺寸都会更新 `pipeline.graph.generation`，同一设备可有多个图代次。图的 `resources` 用有序通道下标记录首末使用，外部导出占用至通道末尾。`discardable_bytes` 是可放弃保存的逻辑量，硬件外存流量未知时为 null。
 
 `device` 区分适配器、请求和启用状态。应再检查 `stats.scene_submitted` 和实际图像。Forward 的 `render` 与 `recover` 可用 `--max-dimension 512` 或 `--max-bindings 4` 复现低预算拒绝。参考路径每组需 2 个绑定槽。原生 `bench` 的 `startup_ms` 分设备创建、会话构造与首帧等待，未包含读文件时间。原生 `bench --timestamps on` 另记主机编码与提交 `host_submit_ms`、轮询等待 `host_wait_ms`。支持时间戳时批量解析主绘制的 GPU 时间，非递增样本排除，`gpu_main_ms` 为 null 表示无有效结果。所有帧完成后才映射查询缓冲。详见[实测与局限](baselines/pipeline.md)。
+
+## HDR 环境照明
+
+[泻湖余晖](http://127.0.0.1:8080/?scene=laguna)的[配置](../web/scenes/laguna.json)内置两份可选实拍光场，另有可解析输入。调用 `./xd capabilities` 查 `data.forward.ibl`，`./xd inspect laguna` 查 `data.hdr_size`。未声明的场景可整体设置 `/render/ibl`。置为 `null` 后使用旧棚灯。启用时只替换环境项，保留场内方向灯和兼容的局部灯。若实拍已包含主光，宜将 `lighting.intensity` 设为 0。
+
+```sh
+./xd render laguna --set '/render/ibl/source/file="studio_small_09.hdr"' --out artifacts/softbox.png
+./xd render laguna --set '/render/ibl/source={"kind":"constant","rgb":[2,1,0.25]}' --set '/render/channel="irradiance"' --linear artifacts/pi.pfm --out artifacts/pi.png
+./xd render laguna --set '/render/ibl/source={"kind":"lobe","direction":[0,0,1],"rgb":[8,4,1],"power":32}' --set /render/ibl/rotation_deg=90 --out artifacts/spot.png
+./xd sequence laguna --frames 3 --orbit .3 --aovs beauty,direct,irradiance,ibl_diffuse,ibl_specular --out artifacts/light
+./xd recover laguna
+```
+
+| `render.ibl` 参数 | 含义 |
+| --- | --- |
+| `source` | 线性 sRGB 的 `constant` 或 `lobe` 颜色每通道 0–65000。亮斑为正向点积的 1–256 次幂，方向自动归一化。`hdr` 的 `file` 与配置相邻，stdin 相对当前目录。限 ASCII 字母、数字、点、下划线和连字符，含小写 .hdr 后缀共 5–128 字节 |
+| `rotation_deg`、`intensity` | ±360° 内绕 +Y 旋转，+90° 将 +Z 转向 +X。倍率 0–16 同时影响背景与环境光。曝光在最终显示阶段生效 |
+| `background`、`local_hits` | 分别控制可见全景和静态近场近似。后者默认关，只支持最多 32 个球和轴对齐盒，无 GLB 或物理。仅球遮蔽漫射，球和盒参与一次镜面求交 |
+| `diffuse`、`quality` | 漫射选 `cosine` 或 `sh9`。镜面预滤选 `balanced` 或 `high`，改变质量需要重新加载 |
+
+Radiance RGBE 采用 `-Y +X` 的 2:1 经纬图，宽度为 32–2048 的二次幂，最大 16 MiB。默认文件已在线性 sRGB 中，不根据相机或文件头推断绝对亮度。全景中心为 +Z，图像右侧 3/4 处为 +X，上极点为 +Y。仅支持 Standard 或非白炉 GGX Forward，不与天气、扩展材质混用。Standard 的环境项含 GGX 多次散射，直接光算法保持原样。
+
+```js
+await xd.load('laguna')
+xd.ibl({rotation_deg: 45, intensity: 0.7, diffuse: 'sh9', local_hits: false})
+xd.display('ibl_specular')
+await xd.idle()
+const scene = xd.config()
+scene.render.ibl.quality = 'balanced'
+await xd.load(scene)
+xd.reset() // 恢复最近一次 load 所指定的输入
+```
+
+`xd.ibl(patch)` 返回更新后的参数。脚本整场换源或质量使用 `xd.load(scene, {hdr: bytes})`，其中 `bytes` 为非空 Uint8Array，可同时给 `glb`。未给字节时读 `web/scenes/`。本机文件通过页面选择，无需上传，不能直接用作配置名时导出为 `local.hdr`。外部文件即使与内置资源重名也显示为自定义。导出的 JSON 只含引用，命令行复现时须将原文件按引用名放在 JSON 旁。网页控件切图或切换质量保留机位、物理时钟和当前环境分项，关闭或缺图时分项回到合成。脚本 `load` 重新创建整个场景。
+
+`stats.ibl` 返回输入尺寸、预滤层数、采样数、上传量、常驻字节、活动状态和当前参数。没有配置时省略该字段。原生文件缺失或浏览器离线、404 时，普通出图返回 `active=false`、`fallback="studio"` 和原因。序列返回值与 `take.json` 也记录 `ibl`。严格校验、检查资产、要求 IBL 专属通道时缺图会失败。损坏文件、非法路径或参数不被接受。浏览器失败时保留原会话。
+
+`irradiance` 是材质吸收与近场遮挡前的辐照度，含环境强度和管线环境倍率。`ibl_diffuse` 与 `ibl_specular` 是合成前的间接漫射和镜面贡献，后者包含多次散射。三者都剔除全景背景。三项均在显示时曝光和映射。合成中的方向光沿用旧棚灯远距衰减，直接光通道仍提供衰减前的原值。用未曝光的 PFM 对照[定量实测](baselines/ibl.md)。没有校准数据时数值只表示相对线性单位。
+
+
+极亮光场按 2 的整数次幂缩放后写入 RGBA16Float。直接访问 Rust `Session::linear()` 或 `Forward::linear()` 时，纹理 RGB 乘同一帧的 `linear_scale()` 即为原线性值。`stats.ibl.linear_scale` 返回最近绘制帧的系数，初始为 1。显示、PFM、PQ、设备恢复比较均已还原，调用方无需再乘。直接镜面沿用原有 65000 上限，合成时另为环境项保留范围。环境资源本身仍受 RGBA16Float 精度限制，相对峰值极暗的通道可能下溢。

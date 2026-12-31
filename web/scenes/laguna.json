@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "laguna",
+  "title": "泻湖余晖",
+  "description": "转动威尼斯日落或换成摄影棚。比较后排铬、金、铜的反射宽度与前排瓷球的颜色。切换辐照度、环境漫射和环境镜面，分辨光场与材质。",
+  "model": null,
+  "physics": false,
+  "camera": {"target":[0,0.78,0],"yaw":0.16,"pitch":0.17,"distance":5.7,"fov_y_degrees":31},
+  "lighting": {"sun":[-0.87,0.47,0.27],"intensity":0,"background":[0.021,0.032,0.052],"shadow_extent":4.3},
+  "render": {
+    "path":"forward","channel":"beauty","width":960,"height":600,"exposure":-0.48,"samples":128,"smooth":true,
+    "shading":{"model":"ggx","multiple_scattering":true,"furnace":false},
+    "ibl":{"source":{"kind":"hdr","file":"venice_sunset.hdr"},"rotation_deg":136,"intensity":1,"background":true,"local_hits":true,"diffuse":"cosine","quality":"high"}
+  },
+  "geometry": {
+    "spheres":[
+      {"center":[-1.29,1.03,-0.36],"radius":0.59,"material":{"base_color":[0.86,0.89,0.91],"roughness":0.065,"metallic":1}},
+      {"center":[0,1.03,-0.36],"radius":0.59,"material":{"base_color":[1,0.766,0.336],"roughness":0.21,"metallic":1}},
+      {"center":[1.29,1.03,-0.36],"radius":0.59,"material":{"base_color":[0.955,0.638,0.538],"roughness":0.43,"metallic":1}},
+      {"center":[-1.22,0.29,0.63],"radius":0.29,"material":{"base_color":[0.009,0.078,0.10],"roughness":0.13,"metallic":0}},
+      {"center":[-0.61,0.29,0.63],"radius":0.29,"material":{"base_color":[0.028,0.36,0.384],"roughness":0.27,"metallic":0}},
+      {"center":[0,0.29,0.63],"radius":0.29,"material":{"base_color":[0.77,0.72,0.61],"roughness":0.4,"metallic":0}},
+      {"center":[0.61,0.29,0.63],"radius":0.29,"material":{"base_color":[0.79,0.16,0.053],"roughness":0.59,"metallic":0}},
+      {"center":[1.22,0.29,0.63],"radius":0.29,"material":{"base_color":[0.26,0.023,0.018],"roughness":0.82,"metallic":0}}
+    ],
+    "blocks":[
+      {"center":[0,-0.132,0],"half_size":[1.99,0.132,1.19],"material":{"base_color":[0.023,0.034,0.04],"roughness":0.53,"metallic":0}},
+      {"center":[0,-0.049,0],"half_size":[1.998,0.008,1.198],"material":{"base_color":[0.96,0.56,0.21],"roughness":0.29,"metallic":1}},
+      {"center":[0,0.204,-0.38],"half_size":[1.928,0.204,0.64],"material":{"base_color":[0.017,0.025,0.031],"roughness":0.45,"metallic":0.16}},
+      {"center":[0,0.424,-0.38],"half_size":[1.942,0.016,0.657],"material":{"base_color":[0.48,0.26,0.1],"roughness":0.56,"metallic":0.22}}
+    ]
+  }
+}

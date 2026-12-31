@@ -129,9 +129,16 @@ impl Session {
         for img in &model.images {
             dim = dim.max(img.width).max(img.height);
         }
+        if let Some(map) = &model.panorama {
+            dim = dim.max(map.width());
+        }
         let slots = if r.path == Path::Forward {
             dim = dim.max(1024);
-            if file.lighting.local.is_empty() && r.pipeline.lights == xd_scene::LightMode::All {
+            if r.ibl.is_some() && (file.hdr_name().is_none() || model.panorama.is_some()) {
+                20
+            } else if file.lighting.local.is_empty()
+                && r.pipeline.lights == xd_scene::LightMode::All
+            {
                 if r.stroke_history > 0. {
                     13
                 } else if matches!(r.shading, xd_scene::Shading::Illustration { .. }) {
@@ -155,7 +162,18 @@ impl Session {
         format: wgpu::TextureFormat,
         model: &Model,
     ) -> Result<Self, String> {
-        let mut next = Self::new(gpu, format, self.file.clone(), model)?;
+        self.rebuild_for(gpu, format, model, self.file.clone())
+    }
+    // Callers clone the running file and only replace render parameters. The
+    // simulation, interpolation and tick counter stay on the same timeline.
+    fn rebuild_for(
+        &mut self,
+        gpu: &Gpu,
+        format: wgpu::TextureFormat,
+        model: &Model,
+        file: SceneFile,
+    ) -> Result<Self, String> {
+        let mut next = Self::new(gpu, format, file, model)?;
         std::mem::swap(&mut next.simulation, &mut self.simulation);
         next.moving = self.moving;
         next.ticks = self.ticks;
@@ -182,6 +200,14 @@ impl Session {
             _ => None,
         }
     }
+    /// Scale the stored RGB of the last rendered frame before reading its linear values.
+    pub fn linear_scale(&self) -> f32 {
+        match &self.pipeline {
+            Pipeline::Forward(f) => f.linear_scale(),
+            Pipeline::Reference(_) => 1.,
+        }
+    }
+    /// The underlying linear target. Multiply its RGB by `linear_scale()`.
     pub fn linear(&self) -> Option<&wgpu::Texture> {
         match &self.pipeline {
             Pipeline::Forward(f) => Some(f.linear()),
@@ -253,6 +279,22 @@ impl Session {
             .ok_or("unknown light id")?;
         renderer.update_intensity(gpu, index, cd)?;
         lights[index].candela = cd;
+        Ok(())
+    }
+    /// Photometric parameters do not invalidate the world-space convolution.
+    pub fn edit_ibl(&mut self, next: xd_scene::Ibl) -> Result<(), String> {
+        let current = self.file.render.ibl.as_mut().ok_or("no IBL configured")?;
+        if !matches!(&self.pipeline,Pipeline::Forward(f) if f.ibl_report().is_some()) {
+            return Err("IBL source unavailable".into());
+        }
+        if current.source != next.source || current.quality != next.quality {
+            return Err("reload scene to change IBL source or quality".into());
+        }
+        let previous = std::mem::replace(current, next);
+        if let Err(error) = self.file.validate() {
+            self.file.render.ibl = Some(previous);
+            return Err(error);
+        }
         Ok(())
     }
     pub fn set_time(&mut self, seconds: f32) -> Result<(), String> {
@@ -429,6 +471,14 @@ impl Session {
         }
         if let Pipeline::Forward(renderer) = &self.pipeline {
             report["pipeline"] = renderer.pipeline_report();
+            if let Some(config) = &self.file.render.ibl {
+                let mut status=renderer.ibl_report().cloned().unwrap_or_else(||json!({
+                    "active":false,"fallback":"studio","reason":"HDR unavailable","resident_bytes":0,"precompute_dispatches":0
+                }));
+                status["settings"] = json!(config);
+                status["linear_scale"] = json!(renderer.linear_scale());
+                report["ibl"] = status;
+            }
             let extra = report["pipeline"]["updated_views"]
                 .as_u64()
                 .unwrap_or_default() as u32;

@@ -29,6 +29,9 @@ pub enum Channel {
     LightCount,
     LocalVisibility,
     LocalLux,
+    Irradiance,
+    IblDiffuse,
+    IblSpecular,
 }
 impl Channel {
     pub fn supports_reference(self) -> bool {
@@ -114,6 +117,8 @@ pub struct Output {
     pub eye_offset_m: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<Environment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ibl: Option<Ibl>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -261,6 +266,7 @@ impl SceneFile {
                 "/render/environment: requires standard forward without finishes",
             )?;
         }
+        self.validate_ibl()?;
         self.validate_pipeline()?;
         self.check_finishes()?;
         let g = &self.geometry;

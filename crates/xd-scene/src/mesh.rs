@@ -184,6 +184,8 @@ pub struct Primitive {
 
 #[derive(Default)]
 pub struct Model {
+    /// Optional decoded scene radiance, independent of mesh primitives.
+    pub panorama: Option<crate::Panorama>,
     pub primitives: Vec<Primitive>,
     pub images: Vec<Image>,
 }

@@ -5,12 +5,12 @@ import { extname } from 'node:path';
 import { chromium } from 'playwright';
 
 const types = { '.webm':'video/webm', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.wasm': 'application/wasm', '.png': 'image/png', '.json': 'application/json', '.glb': 'model/gltf-binary' };
+  '.hdr': 'application/octet-stream', '.wasm': 'application/wasm', '.png': 'image/png', '.json': 'application/json', '.glb': 'model/gltf-binary' };
 const server = createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url, 'http://localhost').pathname;
     const path = pathname === '/' ? '/index.html' : pathname;
-    if (!/^\/((pkg|scenes|preview)\/)?[a-z_]+\.[a-z]+$/.test(path)) throw Error();
+    if (!/^\/((pkg|scenes|preview)\/)?[a-z0-9_]+\.[a-z]+$/.test(path)) throw Error();
     const data = await readFile('web' + path);
     response.writeHead(200, { 'content-type': types[extname(path)] });
     response.end(data);
@@ -404,6 +404,145 @@ try {
   await assert.rejects(page.evaluate(()=>window.xd.waterHeight(0,0)));
   console.log('Checking lights, submission, frame graph, and GPU loss');
   const closePixels = (a,b) => assert.ok(Math.max(...a.samples.map((v,i)=>Math.abs(v-b.samples[i]))) <= 2);
+  console.log('Checking HDR panorama, isolated light terms and restoration');
+  const lagoon=await load('laguna');
+  assert.ok(lagoon.ibl.active && lagoon.ibl.face_size===256);
+  assert.ok(lagoon.pipeline.graph.resources.some(x=>x.name==='ibl' && x.bytes===lagoon.ibl.resident_bytes));
+  const sunset=await probe();
+  await page.screenshot({path:'artifacts/laguna-web.png',fullPage:true});
+  const oldMap=await page.evaluate(()=>window.xd.config().render.ibl);
+  await page.evaluate(()=>window.xd.ibl({rotation_deg:45,intensity:.5,background:false,diffuse:'sh9',local_hits:false}));
+  assert.equal((await idle()).pipeline.graph.generation,lagoon.pipeline.graph.generation);
+  assert.ok((await probe()).samples.some((v,i)=>Math.abs(v-sunset.samples[i])>30));
+  await assert.rejects(page.evaluate(()=>window.xd.ibl({intensity:-1})));
+  await assert.rejects(page.evaluate(()=>window.xd.ibl({quality:'balanced'})));
+  assert.equal((await idle()).ibl.settings.intensity,.5);
+  await page.evaluate(cfg=>window.xd.ibl(cfg),oldMap);
+  await idle();
+  closePixels(sunset,await probe());
+  for (const [width,height] of [[480,300],[960,600]]) {
+    await page.evaluate(([w,h])=>window.xd.resize(w,h),[width,height]);
+    const resized=await idle();
+    assert.equal(resized.width,width);
+    assert.equal(resized.ibl.resident_bytes,lagoon.ibl.resident_bytes);
+    assert.equal(resized.ibl.precompute_dispatches,lagoon.ibl.precompute_dispatches);
+  }
+  closePixels(sunset,await probe());
+  for (const channel of ['irradiance','ibl_diffuse','ibl_specular','beauty']) {
+    await page.click('[data-mode="'+channel+'"]');
+    assert.equal((await idle()).channel,channel);
+    assert.ok(Math.max(...(await probe()).samples)>40,channel);
+  }
+  await page.evaluate(()=>window.xd.display('ibl_specular'));
+  await page.selectOption('#ibl-source','studio_small_09.hdr');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.file==='studio_small_09.hdr');
+  assert.equal((await idle()).channel,'ibl_specular');
+  await page.evaluate(()=>window.xd.display('beauty'));
+  await idle();
+  const indoor=await probe();
+  assert.ok(indoor.samples.some((v,i)=>Math.abs(v-sunset.samples[i])>40));
+  await page.evaluate(()=>window.xd.display('irradiance'));
+  await page.selectOption('#ibl-quality','balanced');
+  await page.waitForFunction(()=>window.xd.stats().ibl.face_size===128);
+  assert.equal((await idle()).channel,'irradiance');
+  await page.uncheck('#ibl-hits');
+  assert.equal((await idle()).ibl.settings.local_hits,false);
+  await page.selectOption('#ibl-source','off');
+  await page.waitForFunction(()=>!window.xd.stats().ibl);
+  assert.equal((await idle()).raster.environment_draws,0);
+  assert.equal((await idle()).channel,'beauty');
+  await page.evaluate(()=>window.xd.reset());
+  await idle();
+  closePixels(sunset,await probe());
+  await page.locator('#ibl-file').setInputFiles({name:'我的棚灯 09.HDR',mimeType:'application/octet-stream',
+    buffer:await readFile('web/scenes/studio_small_09.hdr')});
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.file==='local.hdr');
+  await idle();
+  closePixels(indoor,await probe());
+  await page.locator('#ibl-file').setInputFiles({name:'venice_sunset.hdr',mimeType:'application/octet-stream',
+    buffer:await readFile('web/scenes/studio_small_09.hdr')});
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.file==='venice_sunset.hdr');
+  await idle();
+  assert.equal(await page.inputValue('#ibl-source'),'custom');
+  closePixels(indoor,await probe());
+  await page.selectOption('#ibl-source','venice_sunset.hdr');
+  await page.waitForFunction(()=>window.xd.stats().ibl.mean_rgb[0]<.6);
+  await idle();
+  closePixels(sunset,await probe());
+  await page.evaluate(async cfg=>{
+    const data=await window.xd.load('crossing');
+    data.render.ibl={...cfg,source:{kind:'constant',rgb:[3,.2,0]},local_hits:false};
+    await window.xd.load(data);
+    window.xd.seek(82);
+    await window.xd.idle();
+  },oldMap);
+  assert.equal(await page.inputValue('#ibl-source'),'custom');
+  assert.match(await page.textContent('#ibl-source option:checked'),/3, 0.2, 0/);
+  const checkPausedTick=async(expected=82)=>{
+    const current=await idle();
+    assert.equal(current.physics_ticks,expected);
+    assert.equal(current.motion.tick,expected);
+    assert.equal(await page.inputValue('#tick'),String(expected));
+    assert.equal(await page.textContent('label[for="tick"] output'),String(expected));
+  };
+  await checkPausedTick();
+  await page.selectOption('#ibl-source','venice_sunset.hdr');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.kind==='hdr');
+  await checkPausedTick();
+  await page.selectOption('#ibl-quality','balanced');
+  await page.waitForFunction(()=>window.xd.stats().ibl.face_size===128);
+  await checkPausedTick();
+  await page.selectOption('#ibl-source','off');
+  await page.waitForFunction(()=>!window.xd.stats().ibl);
+  await checkPausedTick();
+  await page.evaluate(()=>window.xd.seek(600));
+  const stoppedAt=(await idle()).physics_ticks;
+  assert.ok(stoppedAt>82 && stoppedAt<600);
+  await checkPausedTick(stoppedAt);
+  await page.evaluate(async()=>{
+    const hdr=new Uint8Array(await (await fetch('scenes/venice_sunset.hdr')).arrayBuffer());
+    const task=window.xd.load('laguna',{hdr});
+    hdr.fill(0);
+    await task;
+    await window.xd.idle();
+    await window.xd.recover();
+  });
+  closePixels(sunset,await probe());
+  await assert.rejects(page.evaluate(()=>window.xd.load('laguna',{hdr:new Uint8Array([1,2])})));
+  await idle();
+  closePixels(sunset,await probe());
+  // Simulate a network failure without generating a console HTTP 404.
+  await page.evaluate(async()=>{
+    const fetchAsset=window.fetch;
+    const data=window.xd.config();
+    data.render.ibl.source.file='absent.hdr';
+    window.fetch=(url,...args)=>String(url).endsWith('absent.hdr')?
+      Promise.resolve(new Response(null,{status:404})):fetchAsset(url,...args);
+    try { await window.xd.load(data); } finally { window.fetch=fetchAsset; }
+  });
+  assert.equal((await idle()).ibl.fallback,'studio');
+  assert.match(await page.textContent('#ibl-report'),/回退/);
+  await assert.rejects(page.evaluate(()=>window.xd.display('irradiance')));
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.xd.load('laguna'));
+  assert.ok((await idle()).ibl.active);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:'artifacts/laguna-mobile.png',fullPage:true});
+  const rotation=page.locator('#ibl-rotation');
+  await rotation.evaluate(e=>e.scrollIntoView({block:'center'}));
+  const screen=await canvas.boundingBox();
+  assert.ok(screen.y>=-1 && screen.y+screen.height<(await rotation.boundingBox()).y);
+  await rotation.press('ArrowRight');
+  assert.equal((await idle()).ibl.settings.rotation_deg,137);
+  await page.selectOption('#ibl-source','constant');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.kind==='constant');
+  await page.selectOption('#ibl-source','lobe');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.kind==='lobe');
+  await page.selectOption('#ibl-source','studio_small_09.hdr');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.file==='studio_small_09.hdr');
+  await idle();
+  await page.setViewportSize({width:1360,height:850});
   // Reuse the caller's GLB immediately, before the scene JSON has arrived.
   await page.evaluate(async () => {
     const glb = new Uint8Array(await (await fetch('./scenes/camera.glb')).arrayBuffer());
@@ -550,7 +689,8 @@ try {
   await page.screenshot({ path: 'artifacts/mobile.png', fullPage: true });
   if (process.env.XD_BENCH) {
     const measurements = [];
-    const tracks = [...new Set(['studio','arcade','crossing', ...manifest.features.map(f => f.scene)])]
+    const onlyIbl = process.env.XD_BENCH==='ibl';
+    const tracks = [...new Set(['studio','laguna', ...(onlyIbl ? [] : ['arcade','crossing', ...manifest.features.map(f => f.scene)])])]
       .flatMap(id => id === 'amber' ? [{ id, preset: 'opaque' }, { id }] : [{ id }]);
     for (const {id, preset} of tracks) {
       // Consecutive tracks may have the same ID. Wait for the new session
@@ -580,7 +720,7 @@ try {
       measurements.push({ ...result, preset });
       console.log(id, preset ?? 'default', 'idle submissions', result.idleSubmits, 'rAF p95', result.p95);
     }
-    await writeFile('artifacts/materials-web.json', JSON.stringify({ chromium: browser.version(), measurements }) + '\n');
+    await writeFile(onlyIbl?'artifacts/ibl-web.json':'artifacts/materials-web.json', JSON.stringify({ chromium: browser.version(), measurements }) + '\n');
   }
   await load('ink');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

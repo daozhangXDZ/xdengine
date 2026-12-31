@@ -47,6 +47,12 @@ progress { width: 100%; display: block; appearance: none; border: 0; background:
 progress::-webkit-progress-bar { background: #363a40 }
 progress::-webkit-progress-value { background: var(--accent) }
 .group { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line) }
+#ibl-report { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 9px 0 15px; overflow-wrap: anywhere }
+#ibl-report[data-fallback=true] { color: #ffb485 }
+#ibl-source, #ibl-file { width: 56%; min-width: 0; font-size: 12px }
+#ibl-settings { margin-bottom: 14px }
+#ibl-settings output { font-variant-numeric: tabular-nums; color: #ffad8b }
+#ibl-settings input[type=range] { margin: 5px 0 13px }
 .views { margin: 12px 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
 button, select { font: inherit; font-size: 13px; color: #dcdee1; background: #2a2d31; border: 1px solid transparent; padding: 9px; border-radius: 6px; cursor: pointer; justify-content: center }
 button:enabled:hover, select:enabled:hover { background: #393e43 }

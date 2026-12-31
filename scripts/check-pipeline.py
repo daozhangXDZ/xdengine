@@ -95,6 +95,14 @@ def compare(a,b,label,*,light_grid=False):
     return result
 
 
+def compare_scene(a, b, label, data, channel):
+    # Replaying the same clustered draw can round one HDR component to either
+    # adjacent binary16 value. Keep non-color AOVs and non-grid draws strict.
+    grid = (channel == 'beauty' and bool(data['lighting'].get('local'))
+            and data['render']['pipeline'].get('lights') in ('tiled', 'clustered'))
+    return compare(a, b, label, light_grid=grid)
+
+
 def sequence(tag,data,**policy):
     data=deepcopy(data)
     data['render']['pipeline'].update(policy)
@@ -163,7 +171,8 @@ def graph():
             if name=='wax':
                 assert 'Horizontal' in g['passes'] and 'Vertical' in g['passes']
                 assert next(r for r in g['resources'] if r['name']=='msaa')['last_use']=='Vertical'
-            row[channel]={'graph':compare(ref,scheduled,name),'retain':compare(scheduled,stored,name)}
+            row[channel]={'graph':compare_scene(ref,scheduled,name,data,channel),
+                          'retain':compare_scene(scheduled,stored,name,data,channel)}
         row.update(passes=g['passes'],discardable_bytes=g['discardable_bytes'],peak_live_bytes=g['peak_live_bytes'])
     a,x=sequence('history-fixed',scene('passage'),schedule='fixed',store='retain')
     b,y=sequence('history-graph',scene('passage'),schedule='graph')
@@ -207,7 +216,7 @@ def indirect():
                 assert p['direct_fallback']=='transparent sorting' and p['submission']=='direct'
             else:
                 assert p['submission']=='indirect' and p['indirect_bytes']>0
-            row[channel]=compare(ref,buf,tag)
+            row[channel]=compare_scene(ref,buf,tag,data,channel)
         row.update(instances=n,bytes=p['indirect_bytes'],fallback=p['direct_fallback'])
     data=scene('sweep')
     ref,_=render('sweep-id',data,'object_id')
@@ -307,7 +316,7 @@ def photometry():
     b,forced=sequence('refresh',hall,cache_shadows=False)
     assert [r['updated_views'] for r in a]==[2,0,0] and [r['updated_views'] for r in b]==[2,2,2]
     assert 'Local' not in a[1]['passes'] and 'Local' in b[1]['passes']
-    diffs=[compare(u,v,'shadow cache') for u,v in zip(cache,forced)]
+    diffs=[compare_scene(u,v,'shadow cache',hall,'beauty') for u,v in zip(cache,forced)]
     moving=scene('kinetic')
     moving['lighting']['local']=[dict(lamp('moving',[0,4,1]),shadow=True)]
     motion,_=sequence('casters',moving,schedule='graph')

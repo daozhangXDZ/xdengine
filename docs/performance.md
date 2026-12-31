@@ -1,5 +1,7 @@
 # 性能和画质预算
 
+[M6 环境照明实测](baselines/ibl.md)区分载入、首帧、逐帧提交、GPU 主绘制与浏览器帧间隔。用 `python3 scripts/bench-ibl.py` 重放。
+
 [M5 管线实测](baselines/pipeline.md)列出三轮交错基准、主绘制时间戳、分区列表、附件保存和间接绘制成本。用 `python3 scripts/bench-pipeline.py` 重放。
 
 [M0–M4 成像实测](baselines/imaging.md)列出原生耗时、Web 间隔和条件资源成本。另见[固定步运动](baselines/crossing.md)、[人物材质](baselines/gaze.md)和[闭合介质](baselines/optics.md)。

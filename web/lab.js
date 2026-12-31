@@ -6,7 +6,8 @@ const ev = $('#ev');
 const smooth = $('#smooth');
 const scale = $('#scale');
 const demos = all('[data-demo]').map(b => b.dataset.demo);
-const forwardOnly = ['depth', 'roughness', 'coat_normal', 'coverage', 'thickness', 'diffuse_furnace', 'depth_meters','object_id','motion','reprojection','light_count','local_visibility','local_lux'];
+const iblChannels = ['irradiance','ibl_diffuse','ibl_specular'];
+const forwardOnly = ['depth', 'roughness', 'coat_normal', 'coverage', 'thickness', 'diffuse_furnace', 'depth_meters','object_id','motion','reprojection','light_count','local_visibility','local_lux', ...iblChannels];
 const configUrl = id => './scenes/' + id + '.json';
 
 function fallback(error) {
@@ -47,6 +48,138 @@ async function main() {
   const assets = new Map();
   let scene, original, currentBytes;
   let requestId = 0;
+  const maxHdr = 16 * 1024 * 1024;
+  const bundledMaps = new WeakSet();
+  const localMaps = ['venice_sunset.hdr','studio_small_09.hdr'];
+  const emptyMap = new Uint8Array();
+  let currentHdr = emptyMap, originalHdr = emptyMap, previousIbl;
+
+  const adjacentHdr = file => typeof file==='string' && file.length<=128 && /^[a-zA-Z0-9_.-]+\.hdr$/.test(file);
+  async function panorama(source, supplied) {
+    if (source?.kind !== 'hdr') {
+      if (supplied != null) throw Error('HDR data requires a matching source');
+      return emptyMap;
+    }
+    const file=source.file;
+    if (!adjacentHdr(file)) throw Error('expected adjacent .hdr filename');
+    if (supplied != null) return supplied;
+    // Only cache the two built-in maps. An unavailable asset can be retried.
+    if (assets.has(file)) return assets.get(file);
+    let response;
+    try { response = await fetch('./scenes/'+file); } catch { return emptyMap; }
+    if (response.status === 404) return emptyMap;
+    if (!response.ok) throw Error(file+' · HTTP '+response.status);
+    if (Number(response.headers.get('content-length'))>maxHdr) throw Error('HDR exceeds 16 MiB');
+    const reader=response.body.getReader();
+    const chunks=[];
+    let length=0;
+    for (;;) {
+      const {done,value}=await reader.read();
+      if (done) break;
+      length+=value.length;
+      if (length>maxHdr) { await reader.cancel(); throw Error('HDR exceeds 16 MiB'); }
+      chunks.push(value);
+    }
+    if (!length) throw Error('empty HDR');
+    const bytes=new Uint8Array(length);
+    let offset=0;
+    for (const chunk of chunks) { bytes.set(chunk,offset); offset+=chunk.length; }
+    // Track provenance independently of the name supplied by a local file.
+    if (localMaps.includes(file)) bundledMaps.add(bytes);
+    return bytes;
+  }
+
+  function iblControls() {
+    const cfg=scene.render.ibl;
+    const section=$('#ibl-panel');
+    section.hidden=!(cfg || previousIbl);
+    $('#furnace').parentElement.hidden=!!cfg;
+    if (section.hidden) return;
+    const status=stats().ibl;
+    const select=$('#ibl-source');
+    select.querySelector('[data-custom]')?.remove();
+    const source=cfg?.source;
+    const customFile=source?.kind==='hdr' && !bundledMaps.has(currentHdr);
+    const tint=source?.kind==='constant' && source.rgb.some(v=>v!==1);
+    const key=customFile || tint ? 'custom' : source?.file ?? source?.kind ?? 'off';
+    if (key==='custom') {
+      const label=tint ? '恒定光 · '+source.rgb.map(x=>+x.toPrecision(4)).join(', ') :
+        (status.active?'自定义 · ':'缺图 · ')+source.file;
+      const option=new Option(label,key);
+      option.dataset.custom='true';
+      select.add(option);
+    }
+    select.value=key;
+    $('#ibl-settings').hidden=!status?.active;
+    const message=$('#ibl-report');
+    message.dataset.fallback=Boolean(status?.fallback);
+    message.textContent=!cfg ? '已切回程序棚灯' : !status.active ? 'HDR 不可用 · 已回退到程序棚灯' :
+      status.input_size.join(' × ')+' · '+status.levels+' 级预滤 · '+(status.resident_bytes/1048576).toFixed(2)+' MiB';
+    if (!cfg) return;
+    $('#ibl-quality').value=cfg.quality;
+    $('#ibl-hits').disabled=!!scene.model || scene.physics || scene.geometry.spheres.length+scene.geometry.blocks.length>32;
+    iblValues();
+  }
+  function ibl(patch) {
+    const next={...scene.render.ibl,...patch};
+    scene.render.ibl=JSON.parse(lab.ibl(JSON.stringify(next)));
+    iblValues();
+    schedule();
+    return structuredClone(scene.render.ibl);
+  }
+  function iblValues() {
+    for (const [name,key,unit] of [['rotation','rotation_deg','°'],['intensity','intensity',' ×']]) {
+      const input=$('#ibl-'+name);
+      input.value=scene.render.ibl[key];
+      input.previousElementSibling.querySelector('output').textContent=Number(scene.render.ibl[key].toFixed(3))+unit;
+    }
+    $('#ibl-diffuse').value=scene.render.ibl.diffuse;
+    $('#ibl-background').checked=scene.render.ibl.background;
+    $('#ibl-hits').checked=scene.render.ibl.local_hits;
+  }
+  for (const [name,key] of [['rotation','rotation_deg'],['intensity','intensity'],['background','background'],['hits','local_hits'],['diffuse','diffuse']]) {
+    const input=$('#ibl-'+name);
+    input.oninput=()=>{
+      const value=input.type==='range'?+input.value:input.type==='checkbox'?input.checked:input.value;
+      try { ibl({[key]:value}); } catch(error) { report(error); iblControls(); }
+    };
+  }
+
+  async function changeMap(source,quality,file) {
+    const id=++requestId;
+    try {
+      let hdr=emptyMap;
+      if (file) {
+        if (!file.size || file.size>maxHdr) throw Error('HDR 文件须在 16 MiB 以内');
+        hdr=new Uint8Array(await file.arrayBuffer());
+      } else if (quality) hdr=currentHdr;
+      else hdr=await panorama(source);
+      if (recovering) await recovering;
+      if (id!==requestId) return;
+      // Retain camera and light edits made while loading the new map.
+      const old=scene.render.ibl ?? previousIbl;
+      const next=source ? {...old,source,quality:quality??old.quality} : null;
+      lab.switch_ibl(JSON.stringify(next),currentBytes,hdr);
+      if (!next) previousIbl=old;
+      refreshScene(currentBytes,true,hdr);
+    } catch(error) {
+      if (id===requestId) { report(error); iblControls(); }
+    }
+  }
+  $('#ibl-source').onchange=event=>{
+    const value=event.target.value;
+    if (value==='custom') return;
+    const source=value==='off'?null:value==='constant'?{kind:'constant',rgb:[1,1,1]}:
+      value==='lobe'?{kind:'lobe',direction:[0,.32,1],rgb:[18,12,6],power:24}:{kind:'hdr',file:value};
+    changeMap(source);
+  };
+  $('#ibl-quality').onchange=event=>changeMap(scene.render.ibl.source,event.target.value);
+  $('#ibl-file').onchange=event=>{
+    const file=event.target.files[0];
+    event.target.value='';
+    if (file) changeMap({kind:'hdr',file:adjacentHdr(file.name)?file.name:'local.hdr'},null,file);
+  };
+
   let queued = false;
   let last = 0;
   let spinning = false;
@@ -65,7 +198,7 @@ async function main() {
     recovering = Promise.resolve().then(async () => {
       if (destroy) old.destroy_device();
       const fresh = await Lab.open(canvas);
-      try { fresh.restore(old, currentBytes); }
+      try { fresh.restore(old, currentBytes, currentHdr); }
       catch (e) { fresh.free(); throw e; }
       lab = fresh;
       generation = device().generation;
@@ -128,10 +261,7 @@ async function main() {
         pipelineReport();
         panelStamp = now;
       }
-      if(scene.motion && (moving || $('#launch').disabled)) {
-        const t=$('#tick'), n=lab.motion_tick;
-        t.value=n; t.previousElementSibling.querySelector('output').textContent=n;
-      }
+      if(scene.motion && (moving || $('#launch').disabled)) updateTick();
       const sampling = scene.render.path === 'reference' && spp < scene.render.samples;
       if (spp && !document.body.classList.contains('ready')) document.body.classList.add('ready');
       if ($('#launch').disabled !== moving) $('#launch').disabled = moving;
@@ -160,10 +290,10 @@ async function main() {
     smooth.disabled = channel !== 'beauty' || !!probe;
     if($('#probe')) $('#probe').disabled=channel!=='beauty';
     $('#furnace').disabled = channel !== 'beauty';
-    $('#multiple_scattering').disabled = !['beauty', 'direct'].includes(channel);
+    $('#multiple_scattering').disabled = !['beauty', 'direct','ibl_specular','ibl_diffuse'].includes(channel);
     for (const item of all('#illustration input, #illustration select')) item.disabled = channel !== 'beauty';
     smooth.checked = filter;
-    ev.disabled = !['beauty', 'direct'].includes(channel) || (channel==='beauty' && !!probe);
+    ev.disabled = !['beauty', 'direct', ...iblChannels].includes(channel) || (channel==='beauty' && !!probe);
     ev.value = exposure;
     $('#exposure').textContent = ev.disabled ? '—' : Number(exposure).toFixed(2) + ' EV';
     schedule();
@@ -336,13 +466,18 @@ async function main() {
     if(clock) {clock.value=seconds; clock.previousElementSibling.querySelector('output').textContent=seconds.toFixed(2)+' s';}
     schedule();
   }
+  function updateTick() {
+    const slider=$('#tick');
+    if (!slider) return;
+    const actual=lab.motion_tick;
+    if (actual > +slider.max) slider.max=actual;
+    slider.value=actual;
+    slider.previousElementSibling.querySelector('output').textContent=actual;
+  }
   function seek(tick) {
     if (!Number.isInteger(tick)||tick<0||tick>3600) throw Error('invalid tick');
     lab.seek(tick);
-    if ($('#tick')) {
-      const t=$('#tick');t.max=Math.max(+t.max,tick);t.value=tick;
-      t.previousElementSibling.querySelector('output').textContent=stats().motion.tick;
-    }
+    updateTick();
     schedule();
   }
   let selectedLamp = 0;
@@ -421,7 +556,8 @@ async function main() {
     }
     if(scene.motion){
       control('breakable','允许挡板碎裂',scene.motion.fracture_impulse<1000,(d,v)=>d.motion.fracture_impulse=v ? 0.28 : 1000);
-      const tick=control('tick','定位物理步',0,()=>{},{min:0,max:Math.max(600,scene.motion.step_ticks*9+300),step:1});
+      const now=lab.motion_tick;
+      const tick=control('tick','定位物理步',now,()=>{},{min:0,max:Math.max(now,600,scene.motion.step_ticks*9+300),step:1});
       tick.onchange=()=>seek(+tick.value);
       control('cloth','围巾模拟',scene.motion.cloth,(d,v)=>d.motion.cloth=v);
       control('particles','冲击粒子上限',scene.motion.particles,(d,v)=>d.motion.particles=v,{min:0,max:96,step:1});
@@ -580,11 +716,19 @@ async function main() {
     try { showScene(data, currentBytes, true); } catch (e) { report(e); controls(); }
   };
 
-  function showScene(file, bytes, preserveSelection = false) {
-    lab.load(JSON.stringify(file), bytes);
+  function showScene(file, bytes, preserveSelection = false, hdr = currentHdr) {
+    lab.load(JSON.stringify(file), bytes, hdr);
+    refreshScene(bytes,preserveSelection,hdr);
+  }
+
+  function refreshScene(bytes,preserveSelection,hdr) {
+    currentHdr=hdr;
+    if (!preserveSelection) previousIbl=undefined;
     watchDevice();
     currentBytes = bytes;
     scene = config();
+    // Only cache successfully decoded built-in assets, never user-supplied bytes.
+    if (bundledMaps.has(hdr)) assets.set(scene.render.ibl.source.file,hdr);
     if (!preserveSelection) {
       previousArt = undefined;
       initialFinishes = structuredClone(scene.finishes);
@@ -593,6 +737,7 @@ async function main() {
       $('#pipeline-panel').open = !!scene.lighting.local.length;
     }
     controls();
+    iblControls();
     experiments();
     spin(false);
     last = 0;
@@ -613,20 +758,22 @@ async function main() {
     for (const b of all('[data-path]')) {
       b.setAttribute('aria-pressed', String(b.dataset.path === r.path));
       b.disabled = b.dataset.path === 'forward' ? !!scene.optics :
-        (!!scene.lighting.local.length || !!scene.motion || !!r.environment || !!r.eye_offset_m || r.shading.model !== 'standard' || !!scene.model || scene.finishes.length > 0 || scene.geometry.spheres.length + scene.geometry.blocks.length > 32);
+        (!!scene.lighting.local.length || !!scene.motion || !!r.ibl || !!r.environment || !!r.eye_offset_m || r.shading.model !== 'standard' || !!scene.model || scene.finishes.length > 0 || scene.geometry.spheres.length + scene.geometry.blocks.length > 32);
       b.title = b.disabled && scene.optics ? '嵌套介质使用解析路径' : b.disabled ? '路径追踪仅支持无扩展材质的最多 32 个解析图元，暂不支持 GLB' : '';
     }
+    const summary=stats();
     for (const b of all('[data-mode]')) {
+      if (iblChannels.includes(b.dataset.mode)) b.hidden=!summary.ibl?.active;
       if (['light_count','local_visibility','local_lux'].includes(b.dataset.mode)) b.hidden = !scene.lighting.local.length;
       b.disabled = (reference && forwardOnly.includes(b.dataset.mode)) || (b.dataset.mode==='reprojection' && !r.stroke_history);
     }
     $('#sampling').hidden = !reference;
     $('#metrics').hidden = reference;
-    const raster = stats().raster;
+    const raster = summary.raster;
     $('#metrics').textContent = raster ? raster.triangles.toLocaleString('en-US') + ' 三角形 · ' +
       raster.opaque_draws + ' 次主绘制' +
       (raster.blended_draws?' · 混合 +'+raster.blended_draws:'') +
-      (raster.environment_draws?' · 天空与波面 +1':'') +
+      (raster.environment_draws?(r.ibl?' · HDR 环境 +1':' · 天空与波面 +1'):'') +
       (raster.mirror_draws ? ' · 镜像 +' + raster.mirror_draws : '') +
       (raster.contour_passes ? ' · 轮廓 +1' : '') +
       (raster.diffusion_passes ? ' · 扩散 +' + raster.diffusion_passes : '') : '';
@@ -650,6 +797,10 @@ async function main() {
     if (typeof input === 'string' && !demos.includes(input)) throw Error('unknown scene ' + input);
     // Callers can recycle or transfer the buffer as soon as load returns its promise.
     const external = options.glb;
+    if (options.hdr!=null && (!(options.hdr instanceof Uint8Array) || !options.hdr.byteLength || options.hdr.byteLength>maxHdr)) {
+      throw Error('expected non-empty HDR as Uint8Array up to 16 MiB');
+    }
+    const supplied=options.hdr==null?null:new Uint8Array(options.hdr);
     if (external != null && (!(external instanceof Uint8Array) || external.byteLength > 32 * 1024 * 1024)) {
       throw Error('expected GLB as Uint8Array up to 32 MiB');
     }
@@ -670,9 +821,11 @@ async function main() {
       }
       bytes = assets.get(data.model);
     }
-    if (id !== requestId) throw Error('load superseded');
+    const hdr=await panorama(data.render.ibl?.source,supplied);
     if (recovering) await recovering;
-    showScene(data, bytes);
+    if (id !== requestId) throw Error('load superseded');
+    showScene(data, bytes, false, hdr);
+    originalHdr=hdr;
     original = structuredClone(data);
     if(data.optics) experiments();
     return config();
@@ -686,7 +839,7 @@ async function main() {
     if(scene.motion && !lab.moving && stats().physics_ticks) showScene(config(),currentBytes,true);
     lab.launch();schedule();
   }
-  function reset() { showScene(original, currentBytes); }
+  function reset() { ++requestId; showScene(original, currentBytes, false, originalHdr); }
   function display(channel, exposure = scene.render.exposure, filter = scene.render.smooth) {
     updateDisplay(channel, exposure, filter);
   }
@@ -776,6 +929,6 @@ async function main() {
   }
   window.xd = Object.freeze({ roadmap, version: 1, list: () => [...demos], load, config, stats, resize: size,
     device, recover, features: async () => structuredClone(catalog), preset,
-    intensity, time, seek, waterHeight: (x,z)=>lab.water_height(x,z), finish, shading, display, orbit, spin, launch, idle, reset });
+    ibl, intensity, time, seek, waterHeight: (x,z)=>lab.water_height(x,z), finish, shading, display, orbit, spin, launch, idle, reset });
 }
 main().catch(fallback);

@@ -4,7 +4,22 @@ use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 use wgpu::{Surface, SurfaceConfiguration, SurfaceError};
 use xd_rhi::Gpu;
-use xd_scene::{Channel, Model, SceneFile, load_glb};
+use xd_scene::{Channel, Model, Panorama, SceneFile, load_glb};
+
+fn assets(file: &SceneFile, asset: &[u8], hdr: &[u8]) -> Result<Model, String> {
+    let mut model = if asset.is_empty() {
+        Model::default()
+    } else {
+        load_glb(asset)?
+    };
+    if !hdr.is_empty() {
+        model.panorama = Some(Panorama::decode(
+            file.hdr_name().ok_or("unexpected HDR data")?,
+            hdr,
+        )?);
+    }
+    Ok(model)
+}
 
 #[wasm_bindgen]
 pub struct Lab {
@@ -45,31 +60,41 @@ impl Lab {
     pub fn destroy_device(&self) {
         self.gpu.device.destroy();
     }
-    pub fn restore(&mut self, old: &mut Lab, asset: &[u8]) -> Result<(), JsValue> {
-        let model = if asset.is_empty() {
-            Model::default()
-        } else {
-            load_glb(asset)?
-        };
-        let session = old.session.as_mut().ok_or("No scene")?.rebuild(
-            &self.gpu,
-            self.config.format,
-            &model,
-        )?;
+    pub fn restore(&mut self, old: &mut Lab, asset: &[u8], hdr: &[u8]) -> Result<(), JsValue> {
+        let previous = old.session.as_mut().ok_or("No scene")?;
+        let model = assets(previous.file(), asset, hdr)?;
+        let session = previous.rebuild(&self.gpu, self.config.format, &model)?;
         self.configure_surface([session.file.render.width, session.file.render.height]);
         self.session = Some(session);
         Ok(())
     }
-    pub fn load(&mut self, config: &str, asset: &[u8]) -> Result<(), JsValue> {
+    pub fn load(&mut self, config: &str, asset: &[u8], hdr: &[u8]) -> Result<(), JsValue> {
         let file = SceneFile::parse(config)?;
-        let model = if asset.is_empty() {
-            Model::default()
-        } else {
-            load_glb(asset)?
-        };
+        let model = assets(&file, asset, hdr)?;
         let size = [file.render.width, file.render.height];
         let next = Session::new(&self.gpu, self.config.format, file, &model)?;
         self.configure_surface(size);
+        self.session = Some(next);
+        Ok(())
+    }
+    /// Replace only the lighting resources, preserving the active physics snapshot.
+    pub fn switch_ibl(&mut self, value: &str, asset: &[u8], hdr: &[u8]) -> Result<(), JsValue> {
+        let current = self.session.as_mut().ok_or("No scene")?;
+        let mut file = current.file().clone();
+        file.render.ibl = serde_json::from_str(value).map_err(|e| e.to_string())?;
+        if file.render.channel.is_ibl()
+            && (file.render.ibl.is_none() || (file.hdr_name().is_some() && hdr.is_empty()))
+        {
+            file.render.channel = Channel::Beauty;
+        }
+        if file.render.ibl.is_some()
+            && let xd_scene::Shading::Ggx { furnace, .. } = &mut file.render.shading
+        {
+            *furnace = false;
+        }
+        file.validate()?;
+        let model = assets(&file, asset, hdr)?;
+        let next = current.rebuild_for(&self.gpu, self.config.format, &model, file)?;
         self.session = Some(next);
         Ok(())
     }
@@ -104,6 +129,11 @@ impl Lab {
         }
         if channel == Channel::Reprojection && session.file.render.stroke_history == 0. {
             return Err("reprojection needs history".into());
+        }
+        if channel.is_ibl()
+            && !matches!(&session.pipeline,Pipeline::Forward(f) if f.ibl_report().is_some())
+        {
+            return Err("IBL diagnostic requires a loaded environment".into());
         }
         if !(-4.0..=4.0).contains(&ev) {
             return Err("invalid exposure".into());
@@ -147,6 +177,12 @@ impl Lab {
             .ok_or("No scene")?
             .set_light_intensity(&self.gpu, id, cd)?;
         Ok(())
+    }
+    pub fn ibl(&mut self, value: &str) -> Result<String, JsValue> {
+        let next = serde_json::from_str(value).map_err(|e| e.to_string())?;
+        let session = self.session.as_mut().ok_or("No scene")?;
+        session.edit_ibl(next)?;
+        serde_json::to_string(&session.file().render.ibl).map_err(|e| e.to_string().into())
     }
     pub fn time(&mut self, seconds: f32) -> Result<(), JsValue> {
         self.session.as_mut().ok_or("No scene")?.set_time(seconds)?;

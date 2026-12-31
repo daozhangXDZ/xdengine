@@ -21,6 +21,14 @@ struct Frame {
 
 }
 @group(0) @binding(0) var<uniform> frame: Frame;
+const use_ibl=false;
+const irradiance_mode=17u;
+const ibl_diffuse_mode=18u;
+const ibl_specular_mode=19u;
+fn environment_channel(mode:u32)->bool {
+    return mode==irradiance_mode || mode==ibl_diffuse_mode || mode==ibl_specular_mode;
+}
+// IBL_DEFINITIONS
 @group(0) @binding(1) var shadow_map: texture_depth_2d;
 @group(0) @binding(2) var shadow_sampler: sampler_comparison;
 @group(1) @binding(0) var color_map: texture_2d<f32>;
@@ -224,7 +232,10 @@ fn evaluate(i:Surface,front:bool)->Split {
     if mode==6u {return opaque(nc*0.5+0.5);}
     if mode==7u {return opaque(vec3f(area));}
     if mode==8u {return opaque(vec3f(thickness));}
-    if i.params.z<0. {return opaque(select(base,vec3f(0.),mode==9u || mode>=14u));}
+    if i.params.z<0. {
+        if use_ibl && mode==0u {return opaque(base/frame.ocean.w);}
+        return opaque(select(base,vec3f(0.),mode==9u || mode>=14u));
+    }
     let l=frame.sun_power.xyz;
     let h=(l+v)*inverseSqrt(max(1e-12,dot(l+v,l+v)));
     let nl=max(dot(n,l),0.);
@@ -303,7 +314,7 @@ fn evaluate(i:Surface,front:bool)->Split {
     var ao=1.;
     var sky=vec3f(0.);
     let ray=reflect(-v,n);
-    if mode==0u {
+    if mode==0u && !use_ibl {
         sky=mix(vec3f(0.19,0.14,0.11),vec3f(0.53,0.62,0.77),0.5+0.5*n.y);
         var env_f=f0+(max(vec3f(1.-rough),f0)-f0)*pow5(1.-nv);
         var attenuation=1.-f0;
@@ -402,8 +413,20 @@ fn evaluate(i:Surface,front:bool)->Split {
             diffuse*=1.-mat.film.w;
         }
     }
-    // LOCAL_COLOR
+    if !environment_channel(mode) {
+        // LOCAL_COLOR
+    }
+    // Preserve the original direct highlight limit in physical units. A
+    // brighter environment must never change the direct component.
     spec=min(spec,vec3f(65000.));
+    // The legacy distance fade only belongs to the existing lighting. Scale
+    // it into the target's units before adding the already scaled IBL terms.
+    if use_ibl && mode==0u {
+        diffuse/=frame.ocean.w;
+        spec/=frame.ocean.w;
+    }
+    // IBL_CONTRIBUTION
+    if use_ibl && mode==0u {return opaque(min(spec+diffuse,vec3f(65000.)));}
     if active_layer && mat.cloth.z>0. && !mirrored {
         // The filter checks all four samples before using the profile ID.
         return Split(vec4f(spec+diffuse*(1.-mat.cloth.z),f32(slot)),
@@ -440,7 +463,8 @@ fn evaluate(i:Surface,front:bool)->Split {
         let t=saturate(log2(1.+x.x)/7.);
         x=select(vec3f(t*t,t,1.-t)*x.z,vec3f(1.,.02,.01),x.y>.0);
     }
-    if frame.info.x < 2. {
+    if use_ibl {x*=frame.ocean.w;}
+    if frame.info.x < 2. || environment_channel(u32(frame.info.x)) {
         x *= exp2(frame.eye_ev.w);
         x = (x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14);
     }
@@ -464,7 +488,7 @@ struct Cutout {
     let alpha=saturate((-i.instance.z-5.)*textureSample(color_map,surface_sampler,i.uv).a);
     let color=evaluate(i,front).surface.rgb;
     // Do not mix unrelated motion, identity or depth signals.
-    if frame.info.x>=10. {
+    if frame.info.x>=10. && !environment_channel(u32(frame.info.x)) {
         if alpha<0.5 {discard;}
         return vec4f(color,1.);
     }

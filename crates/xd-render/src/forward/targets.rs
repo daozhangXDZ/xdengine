@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) struct Passes {
+    pub ibl: Option<ibl::Maps>,
     pub rig: Option<lights::Rig>,
     pub policy: xd_scene::PipelineOptions,
     pub timer: Option<timer::Timer>,
@@ -113,6 +114,14 @@ impl Targets {
                     tex(15, &rig.atlas),
                 ]);
             }
+            if let Some(ibl) = &p.ibl {
+                bindings.extend([
+                    tex(16, &ibl.specular),
+                    entry(17, w::BindingResource::Sampler(&ibl.sampler)),
+                    entry(18, ibl.sh.as_entire_binding()),
+                    tex(19, &ibl.cosine),
+                ]);
+            }
             group(pipeline, &bindings)
         };
         // Keep read and write resources disjoint even when the reflected
@@ -169,6 +178,16 @@ impl Targets {
             }
         });
         let environment = p.environment.as_ref().map(|pipeline| {
+            if let Some(ibl) = &p.ibl {
+                return group(
+                    pipeline,
+                    &[
+                        entry(0, p.uniform.as_entire_binding()),
+                        tex(16, &ibl.specular),
+                        entry(17, w::BindingResource::Sampler(&ibl.sampler)),
+                    ],
+                );
+            }
             group(
                 pipeline,
                 &[
@@ -359,6 +378,7 @@ impl History {
 pub(super) fn environment_pipeline(
     device: &w::Device,
     module: &w::ShaderModule,
+    ibl: bool,
 ) -> w::RenderPipeline {
     device.create_render_pipeline(&w::RenderPipelineDescriptor {
         label: Some("Sky and ocean"),
@@ -371,7 +391,7 @@ pub(super) fn environment_pipeline(
         },
         fragment: Some(w::FragmentState {
             module,
-            entry_point: Some("atmosphere"),
+            entry_point: Some(if ibl { "panorama_sky" } else { "atmosphere" }),
             compilation_options: Default::default(),
             targets: &[Some(HDR.into())],
         }),

@@ -44,6 +44,8 @@ python3 scripts/feature_docs.py new hair_specular --title 发束高光 --family 
 | `gpu_driver` | X06 | 基线 | [设备协商、故障恢复与时间戳](gpu_driver/requirements.md) | [设计](gpu_driver/design.md) | [studio](../../web/scenes/studio.json) |
 | `hair` | M04 | 实验 | [发束的反射与透射](hair/requirements.md) | [设计](hair/design.md) | [gaze](../../web/scenes/gaze.json) |
 | `hatching` | M01 | 实验 | [物体空间交叉排线](hatching/requirements.md) | [设计](hatching/design.md) | [ink](../../web/scenes/ink.json) |
+| `ibl` | L09 | 基线 | [HDR 环境照明与镜面预滤](ibl/requirements.md) | [设计](ibl/design.md) | [laguna](../../web/scenes/laguna.json) |
+| `ibl_visibility` | L08 | 基线 | [近场球体遮挡与一次反射](ibl_visibility/requirements.md) | [设计](ibl_visibility/design.md) | [laguna](../../web/scenes/laguna.json) |
 | `impact_particles` | V04 | 基线 | [碰撞粒子与定种子回放](impact_particles/requirements.md) | [设计](impact_particles/design.md) | [crossing](../../web/scenes/crossing.json) |
 | `instancing` | G02 | 基线 | [网格实例与参数矩阵](instancing/requirements.md) | [设计](instancing/design.md) | [sweep](../../web/scenes/sweep.json) |
 | `ior` | M01 | 实验 | [介质折射率与法向反射](ior/requirements.md) | [设计](ior/design.md) | [wax](../../web/scenes/wax.json) |

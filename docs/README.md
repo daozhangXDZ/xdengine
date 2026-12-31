@@ -2,6 +2,7 @@
 
 | 想了解什么 | 入口 |
 | --- | --- |
+| 怎样对照 M6 实拍光场、粗糙度与近场反射 | [数值与性能](baselines/ibl.md) · [泻湖余晖](http://127.0.0.1:8080/?scene=laguna) · [读回脚本](../scripts/check-ibl.py) |
 | 怎样检查 M5 多光源、帧图、提交、设备恢复与性能 | [实测和对照](baselines/pipeline.md) · [星仪长廊](http://127.0.0.1:8080/?scene=arcade) · [灯表审计](../scripts/check-pipeline.py) |
 | 怎样复现 M0–M4 的输入、读回、双眼回放与局限 | [成像与输出](baselines/imaging.md) · [虹膜微距](baselines/gaze.md) · [晶潮标本](baselines/optics.md) · [过桥信使](baselines/crossing.md) |
 | 多人或 Agent 怎样拆分需求、设计和验收 | [功能索引与开发流程](features/README.md) · [需求模板](features/templates/requirements.md) · [技术设计模板](features/templates/design.md) |

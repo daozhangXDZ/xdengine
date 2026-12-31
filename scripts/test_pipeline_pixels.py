@@ -3,7 +3,8 @@ from pathlib import Path
 import runpy
 import unittest
 
-compare = runpy.run_path(str(Path(__file__).with_name('check-pipeline.py')))['compare']
+tools = runpy.run_path(str(Path(__file__).with_name('check-pipeline.py')))
+compare, compare_scene = tools['compare'], tools['compare_scene']
 
 
 class LightGridPrecision(unittest.TestCase):
@@ -16,6 +17,23 @@ class LightGridPrecision(unittest.TestCase):
             self.assertEqual(report['adjacent_hdr_channels'], 1)
             with self.assertRaises(AssertionError):
                 compare(left, right, 'graph')
+
+    def test_clustered_draw_replay_preserves_strict_diagnostics(self):
+        a = [2.216796875] + [0.] * 1023
+        b = [2.21875] + [0.] * 1023
+        data = {'lighting': {'local': [{}]}, 'render': {'pipeline': {'lights': 'clustered'}}}
+        report = compare_scene(a, b, 'submission', data, 'beauty')
+        self.assertEqual(report['adjacent_hdr_channels'], 1)
+        for channel in ('depth_meters', 'object_id', 'normal', 'direct', 'albedo', 'ibl_specular'):
+            with self.subTest(channel=channel), self.assertRaises(AssertionError):
+                compare_scene(a, b, 'submission', data, channel)
+        data['render']['pipeline']['lights'] = 'all'
+        with self.assertRaises(AssertionError):
+            compare_scene(a, b, 'submission', data, 'beauty')
+        data['render']['pipeline']['lights'] = 'clustered'
+        data['lighting']['local'] = []
+        with self.assertRaises(AssertionError):
+            compare_scene(a, b, 'submission', data, 'beauty')
 
     def test_rejects_two_steps_non_half_and_larger_intervals(self):
         for x, y in [(3., 3. + 2 / 512), (3., 3.0018), (4., 4. + 1 / 256)]:

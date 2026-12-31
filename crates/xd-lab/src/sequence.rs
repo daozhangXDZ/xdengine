@@ -80,6 +80,13 @@ impl Take {
         model: &Model,
     ) -> Result<Value> {
         let layers = self.validate(file)?;
+        if file.hdr_name().is_some()
+            && model.panorama.is_none()
+            && layers.iter().any(|(_, c)| c.is_ibl())
+        {
+            return Err("IBL diagnostic requires a loaded environment".into());
+        }
+        let mut ibl = None;
         let eyes = if self.ipd > 0. {
             vec![("L", -self.ipd * 0.0005), ("R", self.ipd * 0.0005)]
         } else {
@@ -114,12 +121,19 @@ impl Take {
                     let path = format!("{}/{stem}", self.folder);
                     let png = read_pixels(gpu, target)?;
                     write_sdr(&format!("{path}.png"), w, h, &png)?;
-                    let hdr = linear_pixels(gpu, session.linear().ok_or("missing linear target")?)?;
+                    let hdr = linear_pixels(gpu, &session)?;
                     write_pfm(&format!("{path}.pfm"), w, h, &hdr)?;
                     if self.white > 0. && *channel == Channel::Beauty {
                         write_pq(&format!("{path}-pq.png"), w, h, &hdr, self.white)?;
                     }
                     let stats = session.stats();
+                    if file.render.ibl.is_some() && ibl.is_none() {
+                        ibl = stats.get("ibl").cloned();
+                        // Each track is exported in restored, unscaled units.
+                        if let Some(Value::Object(map)) = &mut ibl {
+                            map.remove("linear_scale");
+                        }
+                    }
                     stamps.push(json!({"stem":stem,"tick":tick,"simulation_tick":session.ticks,
                        "updated_views":stats["pipeline"]["updated_views"],"passes":stats["pipeline"]["graph"]["passes"],
                        "camera":session.file().camera,"shadow_updated":stats["raster"]["shadow_updated"],
@@ -131,15 +145,19 @@ impl Take {
             }
         }
         let dest = format!("{}/take.json", self.folder);
-        let data = json!({"version":1,"source":file,"fps":self.fps,"ipd_mm":self.ipd,"frames":self.frames,
+        let mut data = json!({"version":1,"source":file,"fps":self.fps,"ipd_mm":self.ipd,"frames":self.frames,
             "sdr":"sRGB PNG","linear":"linear sRGB PFM or unscaled AOV","pq_white_nits":self.white,
             "tracks":tracks});
+        let mut report = json!({"manifest":dest,"frames":self.frames,"tracks":tracks.len(),
+            "fps":self.fps,"adapter":gpu.adapter.get_info().name});
+        if let Some(ibl) = ibl {
+            data["ibl"] = ibl.clone();
+            report["ibl"] = ibl;
+        }
         let mut writer = create(&dest)?;
         serde_json::to_writer_pretty(&mut writer, &data)?;
         writer.flush()?;
-        Ok(
-            json!({"manifest":dest,"frames":self.frames,"tracks":tracks.len(),"fps":self.fps,"adapter":gpu.adapter.get_info().name}),
-        )
+        Ok(report)
     }
 }
 
@@ -154,7 +172,9 @@ pub fn write_sdr(path: &str, w: u32, h: u32, data: &[u8]) -> Result<()> {
     Ok(())
 }
 
-pub fn linear_pixels(gpu: &Gpu, texture: &wgpu::Texture) -> Result<Vec<[f32; 3]>> {
+pub fn linear_pixels(gpu: &Gpu, session: &Session) -> Result<Vec<[f32; 3]>> {
+    let texture = session.linear().ok_or("missing linear target")?;
+    let scale = session.linear_scale();
     let bytes = read_pixels(gpu, texture)?;
     let size = if texture.format() == wgpu::TextureFormat::Rgba32Float {
         4
@@ -170,6 +190,7 @@ pub fn linear_pixels(gpu: &Gpu, texture: &wgpu::Texture) -> Result<Vec<[f32; 3]>
             } else {
                 half::f16::from_le_bytes(component.try_into()?).to_f32()
             };
+            *v *= scale;
             if !v.is_finite() {
                 return Err("non-finite HDR radiance".into());
             }

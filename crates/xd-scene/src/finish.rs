@@ -384,6 +384,11 @@ impl SceneFile {
             .position(|f| Some(&f.name) == p.material_name.as_ref())
     }
     pub fn validate_model(&self, model: &Model) -> Result<(), String> {
+        if let Some(map) = &model.panorama
+            && self.hdr_name() != Some(map.name())
+        {
+            return Err("/render/ibl: panorama and source disagree".into());
+        }
         if self.model.is_some() == model.primitives.is_empty() {
             return Err("model and GLB payload disagree".into());
         }

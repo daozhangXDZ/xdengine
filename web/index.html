@@ -60,6 +60,7 @@
         <button disabled data-demo="headland"><img src="preview/headland.png" alt="">岬角晨光</button>
         <button disabled data-demo="vitrail"><img src="preview/vitrail.png" alt="">镂金叠色</button>
         <button disabled data-demo="arcade"><img src="preview/arcade.png" alt="">星仪长廊</button>
+        <button disabled data-demo="laguna"><img src="preview/laguna.png" alt="">泻湖余晖</button>
       </nav>
     </section>
     <fieldset disabled>
@@ -71,6 +72,34 @@
           <button data-path="reference" aria-pressed="false">路径追踪</button>
         </div>
         <div id="metrics" class="mono">—</div>
+        <section id="ibl-panel" class="group" hidden aria-label="HDR 环境照明">
+          <div class="line">
+            <label for="ibl-source">环境照明</label>
+            <select id="ibl-source">
+              <option value="venice_sunset.hdr">威尼斯日落</option>
+              <option value="studio_small_09.hdr">柔光摄影棚</option>
+              <option value="constant">恒定白光</option>
+              <option value="lobe">单亮斑</option>
+              <option value="off">关闭 · 程序棚灯</option>
+            </select>
+          </div>
+          <p id="ibl-report" class="mono" role="status"></p>
+          <div id="ibl-settings">
+            <label class="line" for="ibl-rotation">光场旋转<output></output></label>
+            <input type="range" id="ibl-rotation" min="-360" max="360" step="1">
+            <label class="line" for="ibl-intensity">辐亮度倍率<output></output></label>
+            <input type="range" id="ibl-intensity" min="0" max="16" step="0.01">
+            <label class="line">漫射积分<select id="ibl-diffuse">
+              <option value="sh9">球谐 · 9 项</option><option value="cosine">余弦半球</option>
+            </select></label>
+            <label class="line">预滤质量<select id="ibl-quality">
+              <option value="balanced">均衡 · 128</option><option value="high">精细 · 256</option>
+            </select></label>
+            <label class="line">全景背景<input type="checkbox" id="ibl-background"></label>
+            <label class="line">近场遮挡与反射<input type="checkbox" id="ibl-hits"></label>
+          </div>
+          <label class="line" for="ibl-file">载入本机 HDR<input type="file" accept=".hdr" id="ibl-file"></label>
+        </section>
         <div class="group" id="materials" hidden>
           <div class="line">
             <label for="finishes">材质层</label>
@@ -132,6 +161,9 @@
             <button data-mode="local_lux" title="仅计局部直射，彩光按线性 RGB 估算" hidden>局部照度</button>
             <button data-mode="light_count" title="冷到暖表示候选数，红色为回退全灯" hidden>灯表</button>
             <button data-mode="local_visibility" title="首盏灯的阴影可见性" hidden>局部投影</button>
+            <button data-mode="irradiance" hidden>环境辐照度</button>
+            <button data-mode="ibl_diffuse" hidden>环境漫射</button>
+            <button data-mode="ibl_specular" hidden>环境镜面</button>
             <button data-mode="diffuse_furnace" title="单独显示漫反射方向反照率">漫射白炉</button>
           </div>
           <label class="line" for="ev">曝光<output class="mono" id="exposure">−0.65 EV</output></label>

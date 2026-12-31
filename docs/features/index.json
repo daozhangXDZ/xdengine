@@ -364,6 +364,37 @@
       "disable": "/render/shading/hatch=0"
     },
     {
+      "id": "ibl",
+      "title": "HDR 环境照明与镜面预滤",
+      "status": "baseline",
+      "family": "L09",
+      "scene": "laguna",
+      "requirements": "docs/features/ibl/requirements.md",
+      "design": "docs/features/ibl/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "task": "ibl",
+      "evidence": "docs/baselines/ibl.md"
+    },
+    {
+      "id": "ibl_visibility",
+      "title": "近场球体遮挡与一次反射",
+      "status": "baseline",
+      "family": "L08",
+      "scene": "laguna",
+      "requirements": "docs/features/ibl_visibility/requirements.md",
+      "design": "docs/features/ibl_visibility/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2"
+      ],
+      "task": "ibl",
+      "evidence": "docs/baselines/ibl.md"
+    },
+    {
       "id": "impact_particles",
       "title": "碰撞粒子与定种子回放",
       "status": "baseline",

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "planning",
-  "focus": "ibl",
+  "focus": "light_probe",
   "stages": [
     {
       "id": "M0", "title": "解析参照", "status": "baseline", "families": [],
@@ -126,9 +126,10 @@
     },
     {
       "id": "ibl", "stage": "M6", "title": "HDR IBL", "depends_on": ["render_graph"],
-      "baseline": "alloy", "demo": "恒定环境、单亮斑、旋转 HDR、漫反射与镜面球阵",
+      "baseline": "laguna", "demo": "恒定环境、单亮斑、旋转 HDR、漫反射与镜面球阵",
       "acceptance": "对照数值积分，分开检查方向、尺度、粗糙度及能量补偿。",
-      "fallback": "现有程序棚灯，标记环境资源不可用。"
+      "fallback": "现有程序棚灯，标记环境资源不可用。",
+      "evidence": ["ibl","ibl_visibility"]
     },
     {
       "id": "light_probe", "stage": "M6", "title": "Light Probe 与烘焙辐照度", "depends_on": ["ibl"],

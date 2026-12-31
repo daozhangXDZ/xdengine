@@ -96,7 +96,10 @@
         "reprojection",
         "light_count",
         "local_visibility",
-        "local_lux"
+        "local_lux",
+        "irradiance",
+        "ibl_diffuse",
+        "ibl_specular"
       ],
       "type": "string"
     },
@@ -383,6 +386,13 @@
           "type": "object"
         }
       ]
+    },
+    "DiffuseFilter": {
+      "enum": [
+        "sh9",
+        "cosine"
+      ],
+      "type": "string"
     },
     "Environment": {
       "additionalProperties": false,
@@ -730,6 +740,56 @@
         "r_tt_trt"
       ],
       "type": "object"
+    },
+    "Ibl": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "boolean"
+        },
+        "diffuse": {
+          "$ref": "#/$defs/DiffuseFilter"
+        },
+        "intensity": {
+          "format": "float",
+          "maximum": 16,
+          "minimum": 0,
+          "type": "number"
+        },
+        "local_hits": {
+          "default": false,
+          "type": "boolean"
+        },
+        "quality": {
+          "$ref": "#/$defs/IblQuality"
+        },
+        "rotation_deg": {
+          "description": "Rotate the environment about +Y. Positive 90 degrees carries +Z to +X.",
+          "format": "float",
+          "maximum": 360,
+          "minimum": -360,
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/Radiance"
+        }
+      },
+      "required": [
+        "source",
+        "rotation_deg",
+        "intensity",
+        "background",
+        "diffuse",
+        "quality"
+      ],
+      "type": "object"
+    },
+    "IblQuality": {
+      "enum": [
+        "balanced",
+        "high"
+      ],
+      "type": "string"
     },
     "LightMode": {
       "enum": [
@@ -1132,6 +1192,16 @@
           "minimum": 16,
           "type": "integer"
         },
+        "ibl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ibl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "path": {
           "$ref": "#/$defs/Path"
         },
@@ -1276,6 +1346,90 @@
         }
       },
       "type": "object"
+    },
+    "Radiance": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "constant",
+              "type": "string"
+            },
+            "rgb": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "rgb"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "kind": {
+              "const": "lobe",
+              "type": "string"
+            },
+            "power": {
+              "format": "uint32",
+              "maximum": 256,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "rgb": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "direction",
+            "rgb",
+            "power"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "hdr",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "file"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "Receiver": {
       "oneOf": [
