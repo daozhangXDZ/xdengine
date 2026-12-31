@@ -4,7 +4,7 @@
 
 ## 当前顺序
 
-**M0–M5 已有单机基线。** 各阶段对照、误差与未测项见[成像实测](baselines/imaging.md)和[管线实测](baselines/pipeline.md)。M6 已验证 [HDR 环境照明和近场对照](baselines/ibl.md)。下一项是漫反射探针 `light_probe`，验证过门连续性、暗室漏光与探针缺页。M7 仍按实际瓶颈安排。
+**M0–M5 已有单机基线。** 各阶段对照、误差与未测项见[成像实测](baselines/imaging.md)和[管线实测](baselines/pipeline.md)。M6 已验证 [HDR 环境照明和近场对照](baselines/ibl.md)、[静态天空光烘焙与漫反射探针](baselines/probes.md)。下一项是 `reflection_probe`，验证局部镜面探针、视差与屏幕反射失配时的过渡。M7 仍按实际瓶颈安排。
 
 - 用 `./xd roadmap` 读[阶段与任务数据](../web/roadmap.json)，用 `./xd roadmap forward_plus` 查看单项。每项的 `baseline` 是当前可运行的对照场景，`demo` 描述实验。`evidence` 指向已有的单项验证。用 `./xd docs` 查看[已起草及已交付功能](features/README.md)。可运行能力见 `./xd features` 和 `./xd capabilities`。
 - 这里重新安排了旧版 M2–M7 的内容。原来在 M2 的多灯与帧图移到 M5，原来在 M7 的专业材质提前至 M2。[能力清单](engine-inventory.md)的 50 个编号保持稳定。每个编号在下表只登记一个主责阶段，后续任务可以复用。
@@ -29,7 +29,7 @@
 
 ## M0–M6 实验与剩余工作
 
-[23 个可操作 Demo](../README.md)共用[场景接口](agent-api.md)。基线指给定输入、设备和判据下有结果。一个场景只能验证功能族的一部分。
+[24 个可操作 Demo](../README.md)共用[场景接口](agent-api.md)。基线指给定输入、设备和判据下有结果。一个场景只能验证功能族的一部分。
 
 | 阶段 | 已验证的输入与行为 | 仍需验证或开发 |
 | --- | --- | --- |
@@ -39,7 +39,7 @@
 | M3 | [色阶与排线](npr.md)、[笔触历史](features/stroke_history/design.md)，重现、拒绝、切镜和宽度 | 透明边界上的重建、长序列视觉漂移与通用时域抗锯齿 |
 | M4 | [固定步角色、碰撞与碎片](baselines/crossing.md)、[云雾与海面](features/seascape/design.md)、[双眼分层与 PQ](features/shot_sequence/design.md)、[视频与字幕](features/frame_compositor/design.md) | 通用蒙皮与体数据、真机 XR 与注视点渲染、多屏同步、实机 HDR 显示与校色 |
 | M5 | [多灯与管线](baselines/pipeline.md)，含设备销毁后恢复、图调度、灯表核验、投影、附件保存和间接绘制 | 跨驱动恢复、移动端热稳定和带宽计数、级联阴影、预深度裁剪、跨材质多灯 |
-| M6 | [HDR 远场与近场球阵](baselines/ibl.md)，含实拍 RGBE、九项球谐、余弦积分、GGX 预滤、球体遮挡与一次镜面命中 | 漫反射与局部镜面探针、SSR、网格相交、动态 GI、实物光度标定 |
+| M6 | [HDR 远场与近场球阵](baselines/ibl.md)，含实拍 RGBE、九项球谐、余弦积分、GGX 预滤、球体遮挡与一次镜面命中。[向光双室](baselines/probes.md)验证静态盒体、一次漫反弹、移动球、薄墙与缺页 | 局部镜面探针、SSR、网格相交、动态 GI、实物光度标定 |
 
 下表保留 M1 原有验收项。当前以固定灯箱、车体、棋局与小艇积累材质和图像对照。
 

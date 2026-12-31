@@ -99,7 +99,8 @@
         "local_lux",
         "irradiance",
         "ibl_diffuse",
-        "ibl_specular"
+        "ibl_specular",
+        "probe_weight"
       ],
       "type": "string"
     },
@@ -760,6 +761,16 @@
           "default": false,
           "type": "boolean"
         },
+        "probes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProbeGrid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "quality": {
           "$ref": "#/$defs/IblQuality"
         },
@@ -1347,6 +1358,89 @@
       },
       "type": "object"
     },
+    "ProbeGrid": {
+      "additionalProperties": false,
+      "properties": {
+        "bounce": {
+          "type": "boolean"
+        },
+        "contact": {
+          "default": false,
+          "type": "boolean"
+        },
+        "counts": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "missing_pages": {
+          "default": [],
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 16,
+          "type": "array"
+        },
+        "order": {
+          "$ref": "#/$defs/ProbeOrder",
+          "default": "sh9"
+        },
+        "origin": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "samples": {
+          "format": "uint32",
+          "maximum": 4096,
+          "minimum": 128,
+          "type": "integer"
+        },
+        "spacing": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "visibility": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "origin",
+        "spacing",
+        "counts",
+        "samples",
+        "bounce",
+        "enabled",
+        "visibility"
+      ],
+      "type": "object"
+    },
+    "ProbeOrder": {
+      "enum": [
+        "sh9",
+        "sh18"
+      ],
+      "type": "string"
+    },
     "Radiance": {
       "oneOf": [
         {
@@ -1854,6 +1948,19 @@
     },
     "id": {
       "type": "string"
+    },
+    "launch_velocity": {
+      "description": "Initial velocity in m/s on playback, shared by the unconstrained spheres.",
+      "items": {
+        "format": "float",
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": [
+        "array",
+        "null"
+      ]
     },
     "lighting": {
       "$ref": "#/$defs/Lighting"

@@ -1,7 +1,7 @@
 //! Lat-long incident radiance, SH projection and one-time GPU cubemap filtering.
 use super::*;
 use std::{borrow::Cow, f32::consts::PI};
-use xd_scene::{Ibl, IblQuality, Point, Radiance};
+use xd_scene::{Ibl, IblQuality, Point, ProbeOrder, Radiance};
 
 type HarmonicRows = [[f32; 4]; 9 + 3 * 32];
 
@@ -12,30 +12,58 @@ const CONTRIBUTION: &str = r#"
         // Standard uses the LUT for indirect light only. Preserve its direct-light BRDF.
         if !integrated_ggx {energy=reflectance(f0,nv,nl,rough);}
         let weight=frame.weather.z*frame.extra.w/frame.ocean.w;
-        let mean=cosine_mean(to_environment(n))*weight;
+        let distant=cosine_mean(to_environment(n));
+        let mean=distant*weight;
+        // PROBE_MEAN
         let lod=rough*frame.ocean.x;
         let filtered=textureSampleLevel(specular_map,radiance_sampler,to_environment(ray),lod).rgb;
         let nearby=near_field(i.world,n,ray,u32(abs(i.params.z)),rough,filtered);
         // Broad lobes see blockers outside the centre ray. Sharp hits already contain the bounce.
         let spec_vis=mix(1.,nearby.visibility,smoothstep(.08,.48,rough));
         let indirect_spec=nearby.reflected*spec_vis*weight*energy.single+mean*nearby.visibility*energy.multiple;
-        let indirect_diff=(1.-metal)*base*mean*nearby.visibility*max(vec3f(0.),1.-energy.single-energy.multiple);
-        if mode==irradiance_mode {return opaque(min(vec3f(65000.),PI*mean));}
+        let indirect_diff=(1.-metal)*base*local_mean*nearby.visibility*max(vec3f(0.),1.-energy.single-energy.multiple);
+        if mode==irradiance_mode {return opaque(min(vec3f(65000.),PI*local_mean));}
         if mode==ibl_diffuse_mode {return opaque(min(vec3f(65000.),indirect_diff));}
         if mode==ibl_specular_mode {return opaque(min(vec3f(65000.),indirect_spec));}
         diffuse+=indirect_diff;
         spec+=indirect_spec;
     }"#;
 
-pub(super) fn shader(source: Cow<'static, str>, active: bool) -> Cow<'static, str> {
+pub(super) fn shader(
+    source: Cow<'static, str>,
+    active: bool,
+    probes: Option<ProbeOrder>,
+) -> Cow<'static, str> {
     if !active {
         return source;
     }
-    source
+    let source = source
         .replace("const use_ibl=false;", "const use_ibl=true;")
         .replace("// IBL_DEFINITIONS", LIGHTING)
-        .replace("// IBL_CONTRIBUTION", CONTRIBUTION)
-        .into()
+        .replace("// IBL_CONTRIBUTION", CONTRIBUTION);
+    if let Some(order) = probes {
+        let sample =
+            "let local_mean=probe_sample(i.world,n,distant,u32(abs(i.params.z))).mean*weight;";
+        let mut module = source.replace("// PROBE_MEAN", sample).replace(
+            "// PROBE_WEIGHT",
+            "if mode==20u {return opaque(probe_sample(i.world,n,vec3f(0.),u32(abs(i.params.z))).weights);}",
+        );
+        module.push_str(include_str!("../probes.wgsl"));
+        if order == ProbeOrder::Sh18 {
+            module.push_str(include_str!("../probes_l4.wgsl"));
+            module = module
+                .replace("// SH4_MEMBER", "fourth:array<vec4f,9>,")
+                .replace(
+                    "// SH4_CONTRIBUTION",
+                    "light+=w*evaluate_fourth(n,probes[id].fourth);",
+                );
+        }
+        module.into()
+    } else {
+        source
+            .replace("// PROBE_MEAN", "let local_mean=mean;")
+            .into()
+    }
 }
 
 pub(super) struct Maps {
@@ -50,7 +78,7 @@ pub(super) struct Maps {
 }
 
 // Parameterization shared with the compute shader. Pixel centres avoid duplicate meridians.
-fn directions(width: u32, mut visit: impl FnMut(Vec3, f32)) {
+pub(super) fn directions(width: u32, mut visit: impl FnMut(Vec3, f32)) {
     let step = 2. * PI / width as f32;
     let az: Vec<_> = (0..width)
         .map(|x| ((x as f32 + 0.5) * step - PI).sin_cos())
@@ -65,7 +93,7 @@ fn directions(width: u32, mut visit: impl FnMut(Vec3, f32)) {
     }
 }
 
-fn analytic(source: &Radiance) -> Vec<Point> {
+pub(super) fn analytic(source: &Radiance) -> Vec<Point> {
     let mut pixels = Vec::with_capacity(512 * 256);
     match source {
         Radiance::Constant { rgb } => pixels.resize(512 * 256, *rgb),
@@ -85,25 +113,29 @@ fn analytic(source: &Radiance) -> Vec<Point> {
     pixels
 }
 
+pub(super) fn cosine_basis(w: Vec3) -> [f32; 9] {
+    let [x, y, z] = w.to_array();
+    [
+        1.,
+        2. * x,
+        2. * y,
+        2. * z,
+        3.75 * x * y,
+        3.75 * y * z,
+        3.75 * z * x,
+        0.9375 * (x * x - y * y),
+        0.3125 * (3. * z * z - 1.),
+    ]
+}
+
 // Degree 0..2 expansion of max(n·w,0)/pi: 1 + 2t + 5/8(3t²-1) under dΩ/4π.
 // The stored rows already include the convolution, so WGSL evaluates E/pi directly.
 fn project(width: u32, pixels: &[Point]) -> [[f32; 4]; 9] {
     let mut coeff = [[0_f64; 3]; 9];
     let mut colors = pixels.iter();
     directions(width, |w, weight| {
-        let [x, y, z] = w.to_array();
         let rgb = colors.next().unwrap();
-        for (c, k) in coeff.iter_mut().zip([
-            1.,
-            2. * x,
-            2. * y,
-            2. * z,
-            3.75 * x * y,
-            3.75 * y * z,
-            3.75 * z * x,
-            0.9375 * (x * x - y * y),
-            0.3125 * (3. * z * z - 1.),
-        ]) {
+        for (c, k) in coeff.iter_mut().zip(cosine_basis(w)) {
             let factor = f64::from(weight * k);
             for (a, &v) in c.iter_mut().zip(rgb) {
                 *a += factor * f64::from(v);
@@ -205,6 +237,7 @@ impl Maps {
         let shapes = scene
             .spheres
             .iter()
+            .filter(|_| ibl.probes.is_none())
             .map(|s| (s.center, s.radius, [0.; 3], s.material))
             .chain(
                 scene
@@ -352,7 +385,7 @@ mod tests {
     }
     #[test]
     fn harmonics_and_shape_rows_match_the_uniform_layout() {
-        let source = shader(lights::shader(false), true);
+        let source = shader(lights::shader(false), true, None);
         let module = naga::front::wgsl::parse_str(&source).unwrap();
         let mut layout = naga::proc::Layouter::default();
         layout.update(module.to_ctx()).unwrap();
@@ -376,8 +409,11 @@ mod tests {
     fn filter_and_combined_shaders_are_valid() {
         for source in [
             Cow::Borrowed(FILTER),
-            shader(lights::shader(false), true),
-            shader(lights::shader(true), true),
+            shader(lights::shader(true), true, Some(ProbeOrder::Sh18)),
+            shader(lights::shader(false), true, None),
+            shader(lights::shader(true), true, None),
+            shader(lights::shader(true), true, Some(ProbeOrder::Sh9)),
+            shader(lights::shader(false), true, Some(ProbeOrder::Sh9)),
         ] {
             let m = naga::front::wgsl::parse_str(&source)
                 .unwrap_or_else(|e| panic!("{}", e.emit_to_string(&source)));

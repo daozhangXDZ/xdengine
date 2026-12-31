@@ -135,7 +135,11 @@ impl Session {
         let slots = if r.path == Path::Forward {
             dim = dim.max(1024);
             if r.ibl.is_some() && (file.hdr_name().is_none() || model.panorama.is_some()) {
-                20
+                if r.ibl.as_ref().is_some_and(|i| i.probes.is_some()) {
+                    21
+                } else {
+                    20
+                }
             } else if file.lighting.local.is_empty()
                 && r.pipeline.lights == xd_scene::LightMode::All
             {
@@ -218,7 +222,10 @@ impl Session {
         if self.moving {
             return Err("simulation already active".into());
         }
-        self.simulation.as_mut().ok_or("physics disabled")?.launch();
+        self.simulation
+            .as_mut()
+            .ok_or("physics disabled")?
+            .launch_with_velocity(self.file.launch_velocity);
         if self.file.motion.is_some()
             && self.ticks > 0
             && let Pipeline::Forward(renderer) = &mut self.pipeline
@@ -226,6 +233,16 @@ impl Session {
             renderer.reset_history();
         }
         self.moving = true;
+        Ok(())
+    }
+    /// Stop on the last completed physics step, discarding display interpolation.
+    pub fn pause_roll(&mut self) -> Result<(), String> {
+        if self.file.launch_velocity.is_none() {
+            return Err("no velocity playback".into());
+        }
+        let sim = self.simulation.as_mut().ok_or("physics disabled")?;
+        sim.sample_current();
+        self.moving = false;
         Ok(())
     }
     /// Rebuild CPU state and display the exact completed tick, without interpolation.
@@ -287,9 +304,7 @@ impl Session {
         if !matches!(&self.pipeline,Pipeline::Forward(f) if f.ibl_report().is_some()) {
             return Err("IBL source unavailable".into());
         }
-        if current.source != next.source || current.quality != next.quality {
-            return Err("reload scene to change IBL source or quality".into());
-        }
+        current.check_reuse(&next)?;
         let previous = std::mem::replace(current, next);
         if let Err(error) = self.file.validate() {
             self.file.render.ibl = Some(previous);
@@ -447,6 +462,15 @@ impl Session {
             "width":self.file.render.width,"height":self.file.render.height,
             "submitted_frames":self.frames,"samples":self.samples,"physics_ticks":self.ticks,"moving":self.moving,
         });
+        if self.file.launch_velocity.is_some() {
+            report["sphere_centers"] = json!(
+                self.scene()
+                    .spheres
+                    .iter()
+                    .map(|s| s.center)
+                    .collect::<Vec<_>>()
+            );
+        }
         if let Some(m) = self.simulation.as_ref().and_then(Simulation::motion) {
             let events: Vec<_> = m
                 .events
@@ -475,6 +499,9 @@ impl Session {
                 let mut status=renderer.ibl_report().cloned().unwrap_or_else(||json!({
                     "active":false,"fallback":"studio","reason":"HDR unavailable","resident_bytes":0,"precompute_dispatches":0
                 }));
+                if let Some(probes) = renderer.probe_report() {
+                    status["probes"] = probes;
+                }
                 status["settings"] = json!(config);
                 status["linear_scale"] = json!(renderer.linear_scale());
                 report["ibl"] = status;

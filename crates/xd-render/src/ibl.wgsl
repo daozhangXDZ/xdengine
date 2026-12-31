@@ -15,11 +15,13 @@ fn cosine_mean(d:vec3f)->vec3f {
     if frame.ocean.y>0. {
         return textureSampleLevel(cosine_map,radiance_sampler,d,0.).rgb;
     }
-    let a=diffuse_sh.c;
+    return max(vec3f(0.),evaluate_sh(d,diffuse_sh.c));
+}
+fn evaluate_sh(d:vec3f,a:array<vec4f,9>)->vec3f {
     let color=a[0]+a[1]*d.x+a[2]*d.y+a[3]*d.z+
         a[4]*(d.x*d.y)+a[5]*(d.y*d.z)+a[6]*(d.z*d.x)+
         a[7]*(d.x*d.x-d.y*d.y)+a[8]*(3.*d.z*d.z-1.);
-    return max(vec3f(0.),color.rgb);
+    return color.rgb;
 }
 @fragment fn panorama_sky(@builtin(position) pixel:vec4f)->@location(0) vec4f {
     if frame.weather.w==0. || frame.info.x!=0. {discard;}

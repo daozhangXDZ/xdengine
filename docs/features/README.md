@@ -50,6 +50,7 @@ python3 scripts/feature_docs.py new hair_specular --title 发束高光 --family 
 | `instancing` | G02 | 基线 | [网格实例与参数矩阵](instancing/requirements.md) | [设计](instancing/design.md) | [sweep](../../web/scenes/sweep.json) |
 | `ior` | M01 | 实验 | [介质折射率与法向反射](ior/requirements.md) | [设计](ior/design.md) | [wax](../../web/scenes/wax.json) |
 | `iridescence` | M03 | 实验 | [单膜虹彩干涉](iridescence/requirements.md) | [设计](iridescence/design.md) | [film](../../web/scenes/film.json) |
+| `light_probe` | L06 | 基线 | [体积漫反射探针与隔墙可见性](light_probe/requirements.md) | [设计](light_probe/design.md) | [atrium](../../web/scenes/atrium.json) |
 | `mirror` | L09 | 实验 | [水平单跳平面镜](mirror/requirements.md) | [设计](mirror/design.md) | [mirror](../../web/scenes/mirror.json) |
 | `nested_dielectric` | M05 | 实验 | [闭合玻璃与嵌套介质](nested_dielectric/requirements.md) | [设计](nested_dielectric/design.md) | [orbis](../../web/scenes/orbis.json) |
 | `projected_decals` | M06 | 实验 | [分层投影贴花](projected_decals/requirements.md) | [设计](projected_decals/design.md) | [orbis](../../web/scenes/orbis.json) |
@@ -61,6 +62,7 @@ python3 scripts/feature_docs.py new hair_specular --title 发束高光 --family 
 | `sheen` | M04 | 实验 | [绒光与边缘染色](sheen/requirements.md) | [设计](sheen/design.md) | [velvet](../../web/scenes/velvet.json) |
 | `shot_sequence` | X05 | 基线 | [双视图、线性分层和影片输出](shot_sequence/requirements.md) | [设计](shot_sequence/design.md) | [crossing](../../web/scenes/crossing.json) |
 | `skin` | M04 | 实验 | [表皮吸收与双瓣高光](skin/requirements.md) | [设计](skin/design.md) | [gaze](../../web/scenes/gaze.json) |
+| `sky_bake` | L05 | 基线 | [静态天空光烘焙](sky_bake/requirements.md) | [设计](sky_bake/design.md) | [atrium](../../web/scenes/atrium.json) |
 | `stride_pose` | G08 | 基线 | [机械信使步态与关节回放](stride_pose/requirements.md) | [设计](stride_pose/design.md) | [crossing](../../web/scenes/crossing.json) |
 | `stroke_history` | R06 | 实验 | [笔触重投影与物体遮挡](stroke_history/requirements.md) | [设计](stroke_history/design.md) | [passage](../../web/scenes/passage.json) |
 | `subsurface` | M04 | 实验 | [屏幕空间次表面扩散](subsurface/requirements.md) | [设计](subsurface/design.md) | [wax](../../web/scenes/wax.json) |

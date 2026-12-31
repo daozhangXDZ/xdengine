@@ -9,6 +9,7 @@
 - 成功返回退出码 0，stdout 为 `{"api":1,"ok":true,"data":...}`。参数错误、无效资产或设备申请失败返回非零退出码和 `{"api":1,"ok":false,"error":{"message":"..."}}`。调用者先判断退出码和 api，再消费数据。编译器与进程启动故障可能仅有 stderr。
 - `list` 返回本地场景 ID、标题、描述、模型和物理开关。`schema` 返回由 Rust 类型生成的 [JSON Schema](scene.schema.json)。`capabilities` 申请原生适配器，返回当前后端、渠道、资源上限和实际启用状态。
 - `inspect` 返回规范化的 `data.scene`、GLB primitive 的局部包围盒、顶点与索引数、实例数、贴图引用及图像尺寸。`validate` 解析并校验场景和关联模型，不创建设备。JSON Schema 之外的跨字段限制以 `validate` 为准。
+- `bake` 在 CPU 烘焙静态天空光，返回全部世界空间探针和基函数，详见[漫反射探针](#漫反射探针)。
 - `render` 输出 PNG 和统计。默认写 `artifacts/frame.png`，可用 `--out` 指定。若目标存在会覆盖，批量任务建议按场景、参数和帧编号区分路径。`--linear` 额外保存曝光和显示变换前的 PFM，RGB、小端 f32、自底向上。Forward 读 RGBA16Float，reference 读 RGBA32Float 未滤波样本均值。调试通道导出的是对应数据。
 - `--tick N` 对物理场景从初始状态起跳或播放指定步态，按 120 Hz 前进最多 N 步，休眠后停止。取值 0–3600。读取 `stats.physics_ticks` 获取实际求解步数。Web 交互使用插值，离屏捕获使用整步。
 - `bench` 支持 `--mode orbit|static|physics`、`--warmup 0..1000`、`--frames 1..10000`。默认 orbit、20、120。输出 `data.frame_ms` 原始数组和 `data.bench` 分位数。static 强制绘制，用来量重复工作的成本。浏览器闲置由停帧测试单独验证。参考路径的非 orbit 模式限制总帧数不超过所配采样上限。
@@ -411,7 +412,45 @@ xd.reset() // 恢复最近一次 load 所指定的输入
 
 `stats.ibl` 返回输入尺寸、预滤层数、采样数、上传量、常驻字节、活动状态和当前参数。没有配置时省略该字段。原生文件缺失或浏览器离线、404 时，普通出图返回 `active=false`、`fallback="studio"` 和原因。序列返回值与 `take.json` 也记录 `ibl`。严格校验、检查资产、要求 IBL 专属通道时缺图会失败。损坏文件、非法路径或参数不被接受。浏览器失败时保留原会话。
 
-`irradiance` 是材质吸收与近场遮挡前的辐照度，含环境强度和管线环境倍率。`ibl_diffuse` 与 `ibl_specular` 是合成前的间接漫射和镜面贡献，后者包含多次散射。三者都剔除全景背景。三项均在显示时曝光和映射。合成中的方向光沿用旧棚灯远距衰减，直接光通道仍提供衰减前的原值。用未曝光的 PFM 对照[定量实测](baselines/ibl.md)。没有校准数据时数值只表示相对线性单位。
+`irradiance` 是材质吸收与 `local_hits` 近场遮挡前的辐照度，含环境强度和管线环境倍率。启用探针时包含探针可见性与可选球体接触修正。`ibl_diffuse` 与 `ibl_specular` 是合成前的间接漫射和镜面贡献，后者包含多次散射。三者都剔除全景背景。三项均在显示时曝光和映射。合成中的方向光沿用旧棚灯远距衰减，直接光通道仍提供衰减前的原值。用未曝光的 PFM 对照[定量实测](baselines/ibl.md)。没有校准数据时数值只表示相对线性单位。
 
 
 极亮光场按 2 的整数次幂缩放后写入 RGBA16Float。直接访问 Rust `Session::linear()` 或 `Forward::linear()` 时，纹理 RGB 乘同一帧的 `linear_scale()` 即为原线性值。`stats.ibl.linear_scale` 返回最近绘制帧的系数，初始为 1。显示、PFM、PQ、设备恢复比较均已还原，调用方无需再乘。直接镜面沿用原有 65000 上限，合成时另为环境项保留范围。环境资源本身仍受 RGBA16Float 精度限制，相对峰值极暗的通道可能下溢。
+
+## 漫反射探针
+
+[向光双室](http://127.0.0.1:8080/?scene=atrium&tick=120)用[轴对齐静态盒体](../web/scenes/atrium.json)烘焙天空和一次漫反弹。`data.forward.ibl.probes` 列出设备侧约束，`./xd docs sky_bake` 和 `./xd docs light_probe` 返回验收方法。[图像与读回](baselines/probes.md)包含两种精度和薄墙试片。
+
+```sh
+mkdir -p artifacts
+./xd bake atrium > artifacts/atrium-sh.json
+./xd bake - --set '/render/ibl/probes/order="sh9"' < web/scenes/atrium.json > artifacts/nine.json
+./xd render atrium --tick 120 --out artifacts/door.png
+./xd render atrium --tick 120 --set /render/ibl/probes=null --out artifacts/global.png
+./xd render atrium --tick 120 --set '/render/ibl/probes/missing_pages=[7,8]' \
+  --set '/render/channel="probe_weight"' --out artifacts/pages.png --linear artifacts/pages.pfm
+```
+
+`bake` 无需 GPU。`data.nodes` 按 X、Y、Z 排列，Z 最快。`position` 以米为单位，`valid` 表示位置在所有盒体外，`cell_blockers` 的位号对应 `blocks` 的下标。每点的 `sh` 与 `basis` 一一对应，单位世界法线代入各基函数后加权相加，获得尚未乘环境强度和管线环境倍率的线性 RGB 辐照度除以 π。导出所有页，不受 `enabled` 与 `missing_pages` 影响。
+
+| `render.ibl.probes` 字段 | 输入和边界 |
+| --- | --- |
+| `origin`、`spacing`、`counts` | XYZ 起点各分量 ±1000 m，间距 0.02–100 m，每轴 2–16 点。有效范围向外延半格 |
+| `samples`、`order`、`bounce` | 每点主射线数为 128–4096 的二次幂。全场至多 2²¹ 条、2²⁴ 次主射线与盒体测试。`sh9` 为省略时默认，`sh18` 增加四次项。可开启一次静态盒体反弹 |
+| `enabled`、`visibility`、`contact` | 启用网格、检查隔墙、近距离球体遮挡。接触修正默认关，开启限四球。关闭网格保留资源，设置整个网格为 `null` 免分配 |
+| `missing_pages` | 默认 `[]`。每页是一张 X 切片，从 0 编号，须在范围内且不重复。空权重、越界、关闭时取全局漫射 |
+
+遵循 IBL 的 Forward 约束，需关闭 `local_hits`，不接受 GLB、关节运动和超过 31 个静态盒体。`/launch_velocity` 是普通物理球体的可选初速度向量，模长至多 50 m/s。`stats.sphere_centers` 在设置初速度时报告球心。`stats.ibl.probes` 返回几何有效点数 `valid`、`nodes`、`terms`、`missing_mask`、`page_writes`、`page_bytes` 和 `resident_bytes`。缺页模拟不释放缓冲。`probe_weight` 的 RGB 依次是剩余和被墙剔除的原始权重、全局回退标志。缺少全景时普通合成退回棚灯，探针专属通道与烘焙失败。
+
+```js
+await xd.load('atrium')
+xd.seek(120)
+xd.probes({visibility: true, missing_pages: [7, 8]})
+xd.display('probe_weight')
+console.log((await xd.idle()).ibl.probes)
+xd.probes({missing_pages: [], order: 'sh9'})
+xd.display('beauty')
+await xd.idle()
+```
+
+`xd.launch()` 在有初速度的场景从头回放，`xd.pauseRoll()` 停在最后一个完成的求解步。`xd.probes(patch)` 修改已有网格，返回新参数。即使传回完整网格，开关和缺页也按值检查并即时生效，改变网格位置、密度、采样、反弹、方向精度或 `xd.ibl({rotation_deg: 90})` 会同步重烘焙，保留机位、物理步和通道。换源时用 `xd.load` 或网页选项。页面选项保留上下文，`load` 重建整个会话。直接调用 `Forward::render` 时不能改变原烘焙所用的光场、网格布局或静态盒体。遇到资源失配时会在写页前返回错误，请重建渲染器。

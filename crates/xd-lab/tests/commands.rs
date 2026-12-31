@@ -524,21 +524,7 @@ fn stale_gpu_cannot_mutate_finishes_or_resolve_queries() {
     let model = xd_scene::load_glb(&std::fs::read(path).unwrap()).unwrap();
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let mut session = xd_lab::Session::new(&owner, format, file, &model).unwrap();
-    let target = owner.device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("generation check"),
-        size: wgpu::Extent3d {
-            width: 32,
-            height: 32,
-            depth_or_array_layers: 1,
-        },
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-        view_formats: &[],
-    });
-    let view = target.create_view(&Default::default());
+    let view = test_view(&owner, format);
     session.render(&owner, &view).unwrap();
     let original = session.file().finishes.clone();
     let mut next = original[0].clone();
@@ -616,4 +602,144 @@ fn portable_pipeline_defaults_and_validation_before_device_creation() {
     invoke(&["validate", "wax", "--set", &lamps], None, false);
     invoke(&["validate", "headland", "--set", &lamps], None, false);
     invoke(&["validate", "ink", "--set", &lamps], None, false);
+}
+
+fn test_view(owner: &xd_rhi::Gpu, format: wgpu::TextureFormat) -> wgpu::TextureView {
+    let target = owner.device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("offscreen test"),
+        size: wgpu::Extent3d {
+            width: 32,
+            height: 32,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    target.create_view(&Default::default())
+}
+
+#[test]
+#[ignore = "requires GPU"]
+fn probe_pages_restore_linear_light_and_reject_stale_bakes() {
+    let gpu = pollster::block_on(xd_rhi::Gpu::request(&wgpu::Instance::default(), None)).unwrap();
+    let format = wgpu::TextureFormat::Rgba8Unorm;
+    let view = test_view(&gpu, format);
+    let mut file =
+        xd_scene::SceneFile::parse(include_str!("../../../web/scenes/atrium.json")).unwrap();
+    file.render.width = 32;
+    file.render.height = 32;
+    file.render.channel = xd_scene::Channel::Irradiance;
+    let model = xd_scene::Model::default();
+    let mut session = xd_lab::Session::new(&gpu, format, file.clone(), &model).unwrap();
+    let sample = |session: &mut xd_lab::Session| {
+        session.render(&gpu, &view).unwrap();
+        let data = xd_lab::offscreen::read_pixels(&gpu, session.linear().unwrap()).unwrap();
+        data.chunks_exact(2)
+            .enumerate()
+            .filter(|(i, _)| i % 4 != 3)
+            .map(|(_, c)| {
+                let linear =
+                    half::f16::from_le_bytes([c[0], c[1]]).to_f32() * session.linear_scale();
+                assert!(linear.is_finite());
+                linear
+            })
+            .collect::<Vec<_>>()
+    };
+    let delta = |a: &[f32], b: &[f32]| {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| (x - y).abs())
+            .fold(0., f32::max)
+    };
+    let before = sample(&mut session);
+    assert!(before.iter().any(|v| *v > 0.1));
+    let mut config = file.render.ibl.clone().unwrap();
+    config.probes.as_mut().unwrap().missing_pages = vec![7, 8];
+    session.edit_ibl(config.clone()).unwrap();
+    let lost = sample(&mut session);
+    config.probes.as_mut().unwrap().missing_pages.clear();
+    session.edit_ibl(config).unwrap();
+    let restored = sample(&mut session);
+    eprintln!(
+        "probe eviction delta {} restore delta {}",
+        delta(&before, &lost),
+        delta(&before, &restored)
+    );
+    assert!(delta(&before, &lost) > 0.01);
+    assert!(delta(&before, &restored) < 0.001);
+    assert_eq!(session.stats()["ibl"]["probes"]["page_writes"], 4);
+
+    // Raw Forward clients can pass a different, independently valid SceneFile.
+    let grid = |f: &mut xd_scene::SceneFile, nx, pages| {
+        let g = f.render.ibl.as_mut().unwrap().probes.as_mut().unwrap();
+        g.counts = [nx, 2, 2];
+        g.missing_pages = pages;
+    };
+    grid(&mut file, 2, vec![]);
+    file.render.channel = xd_scene::Channel::Beauty;
+    let mut raw = xd_render::Forward::new(&gpu, &file, &model, format).unwrap();
+    raw.render(&gpu, &view, &file, &file.geometry).unwrap();
+    let scale = raw.linear_scale();
+    assert!(scale > 1.);
+    let mut changed = file.clone();
+    grid(&mut changed, 3, vec![2]);
+    changed.validate().unwrap();
+    assert!(
+        raw.render(&gpu, &view, &changed, &changed.geometry)
+            .is_err()
+    );
+    grid(&mut changed, 2, vec![999]);
+    assert!(
+        raw.render(&gpu, &view, &changed, &changed.geometry)
+            .is_err()
+    );
+    changed = file.clone();
+    changed.render.ibl.as_mut().unwrap().rotation_deg = 90.;
+    assert!(
+        raw.render(&gpu, &view, &changed, &changed.geometry)
+            .is_err()
+    );
+    let mut snapshot = file.geometry.clone();
+    snapshot.blocks[0].center[1] -= 0.5;
+    assert!(raw.render(&gpu, &view, &file, &snapshot).is_err());
+    snapshot = file.geometry.clone();
+    snapshot.block_rotations.push([0., 1., 0., 0.]);
+    assert!(raw.render(&gpu, &view, &file, &snapshot).is_err());
+    assert_eq!(raw.linear_scale(), scale);
+    changed = file.clone();
+    grid(&mut changed, 2, vec![0]);
+    changed.geometry.spheres.push(changed.geometry.spheres[0]);
+    assert!(
+        raw.render(&gpu, &view, &changed, &changed.geometry)
+            .is_err()
+    );
+    assert_eq!(raw.probe_report().unwrap()["page_writes"], 0);
+    assert_eq!(raw.linear_scale(), scale);
+    raw.render(&gpu, &view, &file, &file.geometry).unwrap();
+
+    let mut disabled = file.clone();
+    disabled.render.ibl = None;
+    let mut plain = xd_render::Forward::new(&gpu, &disabled, &model, format).unwrap();
+    assert!(plain.render(&gpu, &view, &file, &file.geometry).is_err());
+    file.render.channel = xd_scene::Channel::ProbeWeight;
+    assert!(plain.render(&gpu, &view, &file, &file.geometry).is_err());
+    let mut absent = file.clone();
+    absent.render.channel = xd_scene::Channel::Beauty;
+    absent.render.ibl.as_mut().unwrap().source = xd_scene::Radiance::Hdr {
+        file: "missing.hdr".into(),
+    };
+    let mut fallback = xd_render::Forward::new(&gpu, &absent, &model, format).unwrap();
+    fallback
+        .render(&gpu, &view, &absent, &absent.geometry)
+        .unwrap();
+    absent.render.channel = xd_scene::Channel::ProbeWeight;
+    assert!(
+        fallback
+            .render(&gpu, &view, &absent, &absent.geometry)
+            .is_err()
+    );
 }

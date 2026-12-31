@@ -213,6 +213,7 @@ fn evaluate(i:Surface,front:bool)->Split {
         }
     }
     if outdoors && frame.ocean.y>0. && i.world.y < wave(i.world.xz).x {discard;}
+    // PROBE_WEIGHT
     if mode==10u {
         let uid=u32(abs(i.params.z));
         return opaque(vec3f(f32(uid&255u),f32(uid>>8u),1.));

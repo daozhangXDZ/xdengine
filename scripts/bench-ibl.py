@@ -23,8 +23,15 @@ def run(tag, binary, scene, flags, rep):
     (args.out / f"{tag}-{rep}.json").write_bytes(raw)
     assert len(data["frame_ms"]) == 1800 and data["stats"]["width"] == 960
     ibl = data["stats"].get("ibl")
-    if scene == "laguna" and "=null" not in flags:
+    if scene in ("laguna", "atrium") and "=null" not in flags:
         assert ibl["active"], ibl
+        if scene == "atrium":
+            if "/probes=null" in flags:
+                assert "probes" not in ibl
+            else:
+                probes = ibl["probes"]
+                assert probes["nodes"] == 768 and not probes["page_writes"]
+                assert probes["terms"] == (9 if '/probes/order="sh9"' in flags else 18)
     else:
         assert ibl is None
     result = {k: round(data["bench"][k], 5) for k in ("p50", "p95", "p99")}
@@ -45,17 +52,28 @@ def run(tag, binary, scene, flags, rep):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-bin", type=Path, help="release build of the previous renderer")
-    parser.add_argument("--out", type=Path, default=ROOT/"artifacts"/"ibl-bench")
+    parser.add_argument("--probes", action="store_true", help="Measure the two-room probe field")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    args.out = args.out or ROOT/"artifacts"/("probe-bench" if args.probes else "ibl-bench")
     args.out.mkdir(exist_ok=True, parents=True)
     cases = []
     if args.baseline_bin:
         cases.append(("studio-before", args.baseline_bin.resolve(), "studio", []))
-    cases += [("studio", XD, "studio", []),
-              ("off", XD, "laguna", ["=null"]),
-              ("balanced", XD, "laguna", ['/quality="balanced"', '/diffuse="sh9"']),
-              ("distant", XD, "laguna", ["/local_hits=false"]),
-              ("high", XD, "laguna", [])]
+    cases.append(("studio", XD, "studio", []))
+    if args.probes:
+        if args.baseline_bin:
+            cases.append(("laguna-before", args.baseline_bin.resolve(), "laguna", []))
+        cases += [("laguna", XD, "laguna", []),
+                  ("global", XD, "atrium", ["/probes=null"]),
+                  ("sh9", XD, "atrium", ['/probes/order="sh9"']),
+                  ("sh18-open", XD, "atrium", ["/probes/visibility=false"]),
+                  ("sh18", XD, "atrium", [])]
+    else:
+        cases += [("off", XD, "laguna", ["=null"]),
+                  ("balanced", XD, "laguna", ['/quality="balanced"', '/diffuse="sh9"']),
+                  ("distant", XD, "laguna", ["/local_hits=false"]),
+                  ("high", XD, "laguna", [])]
     rows = {tag: {"runs": []} for tag, *_ in cases}
     for rep in range(1, 4):
         for case in cases[::1 if rep % 2 else -1]:

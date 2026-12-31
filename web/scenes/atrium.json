@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "atrium",
+  "title": "向光双室",
+  "description": "让白瓷球从天窗下滚入暗室。切换探针、隔墙检查和缺页，观察墙边、门洞和球面的光色。",
+  "model": null,
+  "physics": true,
+  "launch_velocity": [3.2, 0, 0],
+  "camera": {
+    "target": [0, 1.32, 0.29],
+    "yaw": -0.3,
+    "pitch": 0.233,
+    "distance": 11.42,
+    "fov_y_degrees": 32
+  },
+  "lighting": {
+    "sun": [-0.37, 1.0, 0.135],
+    "intensity": 5.3,
+    "background": [0.021, 0.026, 0.035],
+    "shadow_extent": 5.3,
+    "local": [
+      {
+        "id": "gallery",
+        "position": [2.52, 2.68, 0.04],
+        "color": [1.0, 0.66, 0.33],
+        "candela": 15,
+        "range_m": 4.2,
+        "shadow": true,
+        "spot": {
+          "direction": [0.06, -1.0, -1.0],
+          "inner_deg": 12,
+          "outer_deg": 33
+        }
+      }
+    ]
+  },
+  "render": {
+    "path": "forward",
+    "channel": "beauty",
+    "width": 960,
+    "height": 600,
+    "exposure": -0.51,
+    "samples": 128,
+    "smooth": true,
+    "shading": {
+      "model": "standard"
+    },
+    "ibl": {
+      "source": {
+        "kind": "constant",
+        "rgb": [0.79, 0.905, 1.0]
+      },
+      "rotation_deg": 0,
+      "intensity": 0.72,
+      "background": false,
+      "local_hits": false,
+      "diffuse": "sh9",
+      "quality": "balanced",
+      "probes": {
+        "origin": [-3.45, 0.13, -1.84],
+        "spacing": [0.46, 0.53, 0.53],
+        "counts": [16, 6, 8],
+        "samples": 512,
+        "order": "sh18",
+        "bounce": true,
+        "enabled": true,
+        "visibility": true,
+        "contact": true,
+        "missing_pages": []
+      }
+    }
+  },
+  "geometry": {
+    "spheres": [
+      {
+        "center": [-2.29, 0.392, 0],
+        "radius": 0.39,
+        "material": {
+          "base_color": [0.86, 0.8, 0.665],
+          "roughness": 0.28,
+          "metallic": 0
+        }
+      }
+    ],
+    "blocks": [
+      {"center":[0,-0.16,0],"half_size":[3.84,0.11,2.2],"material":{"base_color":[0.026,0.038,0.053],"roughness":0.41,"metallic":0.24}},
+      {"center":[0,-0.025,0],"half_size":[3.66,0.025,2.08],"material":{"base_color":[0.56,0.506,0.386],"roughness":0.55,"metallic":0}},
+      {"center":[0,-0.099,0],"half_size":[3.845,0.01,2.205],"material":{"base_color":[0.89,0.45,0.146],"roughness":0.36,"metallic":0.78}},
+      {"center":[-1.82,1.45,-2],"half_size":[1.82,1.45,0.08],"material":{"base_color":[0.61,0.143,0.054],"roughness":0.74,"metallic":0.0}},
+      {"center":[1.82,1.45,-2],"half_size":[1.82,1.45,0.08],"material":{"base_color":[0.22,0.4,0.46],"roughness":0.78,"metallic":0}},
+      {"center":[-3.56,1.45,0],"half_size":[0.08,1.45,1.92],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}},
+      {"center":[3.56,1.45,0],"half_size":[0.08,1.45,1.92],"material":{"base_color":[0.044,0.094,0.136],"roughness":0.62,"metallic":0.0}},
+      {"center":[1.82,2.96,0],"half_size":[1.82,0.06,2.08],"material":{"base_color":[0.044,0.094,0.136],"roughness":0.62,"metallic":0.0}},
+      {"center":[0,1.45,-1.36],"half_size":[0.046,1.45,0.56],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}},
+      {"center":[0,1.45,1.72],"half_size":[0.046,1.45,0.2],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}},
+      {"center":[0,2.59,0.36],"half_size":[0.046,0.31,1.16],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}},
+      {"center":[0,2.23,0.36],"half_size":[0.09,0.05,1.2],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[0,1.09,-0.785],"half_size":[0.09,1.09,0.035],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[0,1.09,1.505],"half_size":[0.09,1.09,0.035],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-3.3,2.945,0],"half_size":[0.051,0.045,2.06],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-2.573,2.945,0],"half_size":[0.051,0.045,2.06],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-1.8459999999999999,2.945,0],"half_size":[0.051,0.045,2.06],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-1.1189999999999998,2.945,0],"half_size":[0.051,0.045,2.06],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-0.3919999999999999,2.945,0],"half_size":[0.051,0.045,2.06],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-1.81,2.948,1.97],"half_size":[1.81,0.057,0.073],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-1.97,0.255,-1.527],"half_size":[1.21,0.255,0.328],"material":{"base_color":[0.026,0.038,0.053],"roughness":0.41,"metallic":0.24}},
+      {"center":[-1.97,0.548,-1.526],"half_size":[1.26,0.038,0.355],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[-2.0,1.57,-1.86],"half_size":[0.624,0.57,0.051],"material":{"base_color":[0.89,0.45,0.146],"roughness":0.36,"metallic":0.78}},
+      {"center":[-2.0,1.57,-1.798],"half_size":[0.558,0.507,0.014],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}},
+      {"center":[-2.15,1.64,-1.766],"half_size":[0.243,0.34,0.018],"material":{"base_color":[0.61,0.143,0.054],"roughness":0.74,"metallic":0.0}},
+      {"center":[-1.712,1.43,-1.766],"half_size":[0.115,0.219,0.018],"material":{"base_color":[0.05,0.266,0.32],"roughness":0.79,"metallic":0}},
+      {"center":[2.32,0.252,-1.521],"half_size":[1.04,0.252,0.359],"material":{"base_color":[0.044,0.094,0.136],"roughness":0.62,"metallic":0.0}},
+      {"center":[2.32,0.55,-1.52],"half_size":[1.1,0.046,0.393],"material":{"base_color":[0.39,0.164,0.063],"roughness":0.49,"metallic":0}},
+      {"center":[2.73,1.36,-1.52],"half_size":[0.288,0.764,0.261],"material":{"base_color":[0.89,0.45,0.146],"roughness":0.36,"metallic":0.78}},
+      {"center":[2.03,1.029,-1.52],"half_size":[0.295,0.433,0.258],"material":{"base_color":[0.05,0.266,0.32],"roughness":0.79,"metallic":0}},
+      {"center":[1.489,0.887,-1.52],"half_size":[0.19,0.291,0.255],"material":{"base_color":[0.64,0.58,0.47],"roughness":0.79,"metallic":0.0}}
+    ]
+  }
+}

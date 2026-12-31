@@ -205,6 +205,7 @@ pub(super) struct Layout {
     pub grid_bytes: u64,
     pub local_bytes: u64,
     pub ibl_bytes: u64,
+    pub probe_bytes: u64,
 }
 impl Layout {
     pub fn plans(self) -> Result<Vec<Plan>, String> {
@@ -225,6 +226,9 @@ impl Layout {
         let mut shading = vec![];
         if self.ibl_bytes > 0 {
             shading.push(g.resource("ibl", self.ibl_bytes, true));
+        }
+        if self.probe_bytes > 0 {
+            shading.push(g.resource("light_probes", self.probe_bytes, true));
         }
         if self.grid_bytes > 0 {
             let list = g.resource("light_list", self.grid_bytes, false);

@@ -85,7 +85,7 @@ $$
 | --- | --- | --- |
 | `ibl` | 约定 HDR 线性颜色、方向、曝光和旋转。漫反射按 $E(n)=\int L_i(\omega)\max(n\cdot\omega,0)d\omega$，出射为 $\rho E/\pi$。用[低阶球谐](https://graphics.stanford.edu/papers/envmap/)与直接求积对照 | 常量环境 $L$ 应得 $\pi L$ 的辐照度和 $\rho L$ 的朗伯出射。扫描单亮斑旋转、立方体缝、色温和粗糙度。程序棚灯保留作回退 |
 | `ibl` 镜面 | 按 [Karis 的 split-sum](https://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf)分离预滤环境与 BRDF。现有[方向反照率](shading-models.md)给出单次项 $F_0(E-B)+B$，已有[实拍全景与数值预滤对照](baselines/ibl.md)，正视白金属改用 Smith 权重 | 用同一 GGX 粗糙度与遮蔽定义，比较逐方向积分。分离多次散射近似，防止重复补能。固定白炉只校验常量环境 |
-| `light_probe` | 烘焙静态间接漫反射。保存探针位置、有效性、SH 系数约定和可见性。八邻域权重乘可见性后重新归一 | 让动态物体跨门，测暗室漏光、峰值亮度跳变、空权重和缺页。无有效样本回退到明确的环境来源。直射与烘焙贡献各计一次 |
+| `light_probe` | [双室实测](baselines/probes.md)覆盖静态天空光和一次盒体漫反弹。保存探针位置、有效性、SH 系数约定和可见性。八邻域权重乘可见性后重新归一 | 让动态物体跨门，测暗室漏光、峰值亮度跳变、空权重和缺页。无有效样本回退到明确的环境来源。直射与烘焙贡献各计一次 |
 | `reflection_probe` | 用局部预滤立方图、影响范围和[盒投影视差修正](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ReflectionProbe-boxProjection.html)。独立于漫反射 SH | 高光物体移出屏幕时，按置信度从屏幕命中过渡到局部探针和全局环境。三个信号互补，避免相加增亮。平面镜单独保留 |
 | `transport` | 先核对三角形命中、直接光、MIS 与无滤波线性参考，再试 [DDGI](https://jcgt.org/published/0008/02/01/) 的方向辐照度与距离矩 | 薄墙、小窗、开关灯、移动门和探针重定位，记录漏光、达到亮度变化 90% 所需帧数、射线预算和历史失效。退回静态探针 |
 

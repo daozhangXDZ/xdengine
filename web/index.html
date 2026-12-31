@@ -60,6 +60,7 @@
         <button disabled data-demo="headland"><img src="preview/headland.png" alt="">岬角晨光</button>
         <button disabled data-demo="vitrail"><img src="preview/vitrail.png" alt="">镂金叠色</button>
         <button disabled data-demo="arcade"><img src="preview/arcade.png" alt="">星仪长廊</button>
+        <button disabled data-demo="atrium"><img src="preview/atrium.png" alt="">向光双室</button>
         <button disabled data-demo="laguna"><img src="preview/laguna.png" alt="">泻湖余晖</button>
       </nav>
     </section>
@@ -72,6 +73,26 @@
           <button data-path="reference" aria-pressed="false">路径追踪</button>
         </div>
         <div id="metrics" class="mono">—</div>
+        <section class="group" id="trajectory" hidden aria-label="刚体回放">
+          <div id="scrubber"></div>
+          <div class="actions"><button id="pause-roll" disabled>暂停</button></div>
+        </section>
+        <section id="probe-panel" class="group" hidden aria-label="漫反射探针">
+          <label class="line">漫反射探针<input id="probe-enabled" type="checkbox"></label>
+          <p id="probe-report" class="mono" role="status"></p>
+          <label class="line">隔墙检查<input id="probe-visibility" type="checkbox"></label>
+          <label class="line">球体接触遮挡<input id="probe-contact" type="checkbox"></label>
+          <label class="line">一次漫反弹<input id="probe-bounce" type="checkbox"></label>
+          <label class="line">方向精度<select id="probe-order"><option value="sh9">球谐 · 9 项</option><option value="sh18">球谐 · 18 项</option></select></label>
+          <label class="line">烘焙采样<select id="probe-samples"></select></label>
+          <label class="line">探针页<select id="probe-pages"></select></label>
+          <div id="probe-views" class="switch">
+            <button data-probe-view="beauty">合成</button>
+            <button data-probe-view="irradiance">辐照度</button>
+            <button data-probe-view="probe_weight">权重</button>
+          </div>
+          <p id="probe-key" hidden>红色为有效权重，绿色为隔墙剔除权重，蓝色表示回退全局环境。</p>
+        </section>
         <section id="ibl-panel" class="group" hidden aria-label="HDR 环境照明">
           <div class="line">
             <label for="ibl-source">环境照明</label>
@@ -164,6 +185,7 @@
             <button data-mode="irradiance" hidden>环境辐照度</button>
             <button data-mode="ibl_diffuse" hidden>环境漫射</button>
             <button data-mode="ibl_specular" hidden>环境镜面</button>
+            <button data-mode="probe_weight" hidden>探针权重</button>
             <button data-mode="diffuse_furnace" title="单独显示漫反射方向反照率">漫射白炉</button>
           </div>
           <label class="line" for="ev">曝光<output class="mono" id="exposure">−0.65 EV</output></label>

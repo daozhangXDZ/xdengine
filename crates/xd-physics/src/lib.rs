@@ -98,6 +98,10 @@ impl Simulation {
 
     /// A reproducible launch even when the button is pressed mid-flight.
     pub fn launch(&mut self) {
+        self.launch_with_velocity(None);
+    }
+
+    pub fn launch_with_velocity(&mut self, velocity: Option<xd_scene::Point>) {
         if let Some(w) = self.walk.as_ref() {
             if w.tick > 0 || self.remainder > 0. {
                 *self = Self::build(w.initial.clone(), Some(w.cfg));
@@ -105,7 +109,10 @@ impl Simulation {
             return;
         }
         for (i, &id) in self.balls.iter().enumerate() {
-            self.world.bodies[id].set_linvel(Vector::Y * (3.2 + 0.55 * (i % 4) as f32), true);
+            let v = velocity
+                .map(Vector::from)
+                .unwrap_or_else(|| Vector::Y * (3.2 + 0.55 * (i % 4) as f32));
+            self.world.bodies[id].set_linvel(v, true);
         }
     }
 
@@ -143,13 +150,18 @@ impl Simulation {
             }
             advanced += 1;
         }
+        self.sample_current();
+        advanced
+    }
+
+    /// Re-read the latest snapshot without stepping the solver.
+    pub fn sample_current(&mut self) {
         for (s, &id) in self.scene.spheres.iter_mut().zip(&self.balls) {
             s.center = self.world.bodies[id].translation().into();
         }
         if let Some(w) = &self.walk {
             w.sample(&self.world, &mut self.scene, 1.);
         }
-        advanced
     }
 
     /// Sample the last complete interval for display. Exact tick captures use advance alone.
@@ -177,6 +189,26 @@ impl Simulation {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_doorway_ball_replays_at_30_60_and_120_hz() {
+        let cfg =
+            xd_scene::SceneFile::parse(include_str!("../../../web/scenes/atrium.json")).unwrap();
+        let position = |steps: u32| {
+            let mut sim = Simulation::new(cfg.geometry.clone());
+            sim.launch_with_velocity(cfg.launch_velocity);
+            for _ in 0..120 / steps {
+                assert_eq!(sim.advance(STEP * f64::from(steps)), steps);
+                sim.interpolate();
+            }
+            sim.sample_current();
+            sim.scene().spheres[0].center
+        };
+        let expected = position(1);
+        assert!(expected[0].abs() < 0.15 && (expected[1] - 0.39).abs() < 0.01);
+        assert_eq!(position(2), expected);
+        assert_eq!(position(4), expected);
+    }
 
     #[test]
     fn step_budget_survives_resuming_tab() {

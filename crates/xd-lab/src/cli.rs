@@ -38,6 +38,7 @@ fn help() -> Value {
             "recover":"Destroy and recreate device, replay CPU state and compare linear RGB",
             "capabilities":"Report adapter, pipeline limits, supported input and output formats",
             "schema":"Return the versioned JSON Schema",
+            "bake":"Export static box visibility and 9 or 18 world-space irradiance coefficients without a GPU",
             "inspect":"Resolve config and inspect GLB without a GPU",
             "validate":"Check schema, scene constraints and assets without a GPU",
             "render":"Render PNG, optionally also linear RGB PFM",
@@ -166,8 +167,8 @@ fn run() -> Result<Value> {
                 json!({"adapter":gpu.adapter.get_info().name,"backend":format!("{:?}",caps.backend),
                     "max_texture_dimension_2d":caps.max_dimension,"max_pixels":4194304,
                     "device":gpu.report(),"hardware_ray_query_enabled":false, "timestamps_enabled":false,
-                    "forward":{"channels":["beauty","direct","albedo","normal","roughness","depth","coat_normal","coverage","thickness","diffuse_furnace","object_id","motion","depth_meters","reprojection","local_visibility","light_count","local_lux","irradiance","ibl_diffuse","ibl_specular"],
-                        "ibl":{"sources":["constant","lobe","hdr"],"diffuse":["sh9","cosine"],"quality":["balanced","high"],"hdr_max_bytes":MAX_HDR_BYTES,"local_hits":{"shapes":["sphere","block"],"max_static":32},"fallback":"studio"},
+                    "forward":{"channels":["beauty","direct","albedo","normal","roughness","depth","coat_normal","coverage","thickness","diffuse_furnace","object_id","motion","depth_meters","reprojection","local_visibility","light_count","local_lux","irradiance","ibl_diffuse","ibl_specular","probe_weight"],
+                        "ibl":{"probes":{"orders":["sh9","sh18"],"max_axis":16,"max_static_blocks":31,"binding_count":21,"fallback":"global_diffuse"},"sources":["constant","lobe","hdr"],"diffuse":["sh9","cosine"],"quality":["balanced","high"],"hdr_max_bytes":MAX_HDR_BYTES,"local_hits":{"shapes":["sphere","block"],"max_static":32},"fallback":"studio"},
                         "shading":["standard","ggx","illustration"],"tones":["cel","gooch"],
                         "pipeline":{"schedule":["fixed","graph"],"lights":["all","tiled","clustered"],"max_lights":1024,"local_shadow_views":24,"submission":["direct","indirect"],"store":["discard","retain"]},"glb_alpha":["OPAQUE","MASK","BLEND"],"stroke_history_max_instances":2048,"environment":{"cloud_steps_max":32,"water":true},
                         "formats":["png","pfm"],"finishes":ids,"max_finishes":256,"max_mirrors":1,"glb_max_bytes":MAX_GLB_BYTES,"max_shapes":4096},
@@ -178,7 +179,7 @@ fn run() -> Result<Value> {
             );
         }
         "schema" => return Ok(xd_scene::scene_schema()),
-        "inspect" | "validate" | "render" | "bench" | "sequence" | "recover" => {}
+        "inspect" | "bake" | "validate" | "render" | "bench" | "sequence" | "recover" => {}
         _ => return Err(format!("unknown command {cmd}, try help").into()),
     }
     let input = args
@@ -187,7 +188,9 @@ fn run() -> Result<Value> {
     let (mut value, base) = read_config(&input)?;
     // Materialize only optional defaults whose paths are part of the public contract.
     if let Some(r) = value.get_mut("render").and_then(Value::as_object_mut) {
-        r.entry("ibl").or_insert(Value::Null);
+        if let Some(ibl) = r.entry("ibl").or_insert(Value::Null).as_object_mut() {
+            ibl.entry("probes").or_insert(Value::Null);
+        }
         let defaults = json!(xd_scene::PipelineOptions::default());
         if let Some(opts) = r
             .entry("pipeline")
@@ -297,11 +300,14 @@ fn run() -> Result<Value> {
             }
             Err(e)
                 if e.kind() == io::ErrorKind::NotFound
-                    && !matches!(cmd, "validate" | "inspect") => {}
+                    && !matches!(cmd, "validate" | "inspect" | "bake") => {}
             Err(e) => return Err(format!("{}: {e}", path.display()).into()),
         }
     }
     file.validate_model(&model)?;
+    if cmd == "bake" {
+        return Ok(xd_render::bake_probes(&file, &model)?);
+    }
     if cmd == "validate" {
         return Ok(json!({"id":file.id,"valid":true}));
     }

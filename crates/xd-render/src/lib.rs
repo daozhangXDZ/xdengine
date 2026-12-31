@@ -1,7 +1,7 @@
 //! Progressive reference pipeline. All backends use the same shader and scene encoding.
 mod forward;
 use bytemuck::{Pod, Zeroable};
-pub use forward::{Forward, Stats};
+pub use forward::{Forward, Stats, bake_probes};
 use wgpu::{Device, TextureFormat, TextureView, util::DeviceExt};
 use xd_rhi::Gpu;
 use xd_scene::{

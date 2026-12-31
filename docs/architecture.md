@@ -53,6 +53,8 @@ web/ DOM + requestAnimationFrame     xd-lab/examples/capture.rs
 
 [近场查询](features/ibl_visibility/design.md)与 SH 系数共用只读常量，最多 32 个静态球和盒。动态物体和 GLB 可用远场，不能启用该查询。不会从屏幕颜色或前帧取样，不能替代局部探针或网格光追。
 
+[静态天空光烘焙](features/sky_bake/design.md)在 CPU 载入时生成世界空间 E/π。Forward 的[体积探针](features/light_probe/design.md)读取最多 31 个静态盒体，对八邻点做隔墙剔除，仅替换间接漫射。普通刚体球读取当前快照，接触修正可关。该路径与近场查询互斥。GPU 页变更按 X 切片写入，帧图单列 `light_probes`。未声明网格的场景沿用原绑定。
+
 #### 可选的材质与图像处理
 
 [CPU 材质表](../crates/xd-render/src/forward/finish.rs)与 [WGSL](../crates/xd-render/src/finish.wgsl)共享 256 B 的行结构。前 144 B 为着色参数，其余 112 B 为 7 组对称扩散系数。默认行占第 0 行。法线基矩阵填充位携带加一的行号，经 flat 插值传到片元。场景不含扩展或显式关闭时，管线常量 `layered` 关闭扩展分支。一个球体批次可共享多种材质，着色按索引查表。

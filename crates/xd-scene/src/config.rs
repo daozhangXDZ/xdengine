@@ -32,6 +32,7 @@ pub enum Channel {
     Irradiance,
     IblDiffuse,
     IblSpecular,
+    ProbeWeight,
 }
 impl Channel {
     pub fn supports_reference(self) -> bool {
@@ -134,6 +135,9 @@ pub struct SceneFile {
     pub render: Output,
     /// Dynamic spheres and fixed boxes. Imported meshes are visual-only.
     pub physics: bool,
+    /// Initial velocity in m/s on playback, shared by the unconstrained spheres.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launch_velocity: Option<Point>,
     /// Optional articulated walk with two kinematic feet, cloth and breakable scenery.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motion: Option<Motion>,
@@ -279,6 +283,12 @@ impl SceneFile {
             !self.physics || (!g.spheres.is_empty() && g.spheres.len() <= 256),
             "/physics: expected 1..256 dynamic spheres",
         )?;
+        if let Some(velocity) = self.launch_velocity {
+            check(
+                self.physics && self.motion.is_none() && Vec3::from(velocity).length() <= 50.,
+                "/launch_velocity: requires ordinary rigid spheres and speed <= 50 m/s",
+            )?;
+        }
         if let Some(motion) = self.motion {
             check(
                 self.physics && r.path == Path::Forward,

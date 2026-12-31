@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "planning",
-  "focus": "light_probe",
+  "focus": "reflection_probe",
   "stages": [
     {
       "id": "M0", "title": "解析参照", "status": "baseline", "families": [],
@@ -133,9 +133,10 @@
     },
     {
       "id": "light_probe", "stage": "M6", "title": "Light Probe 与烘焙辐照度", "depends_on": ["ibl"],
-      "baseline": "kinetic", "demo": "明暗两室、薄墙、移动物体与探针缺页",
+      "baseline": "atrium", "demo": "明暗两室、薄墙、移动物体与探针缺页",
       "acceptance": "测暗室漏光、过门连续性、无效权重和缺页后的恢复。",
-      "fallback": "有效邻域或全局漫反射环境。"
+      "fallback": "有效邻域或全局漫反射环境。",
+      "evidence": ["sky_bake","light_probe"]
     },
     {
       "id": "reflection_probe", "stage": "M6", "title": "局部镜面探针与屏幕反射", "depends_on": ["ibl"],

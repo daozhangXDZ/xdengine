@@ -7,7 +7,7 @@ const smooth = $('#smooth');
 const scale = $('#scale');
 const demos = all('[data-demo]').map(b => b.dataset.demo);
 const iblChannels = ['irradiance','ibl_diffuse','ibl_specular'];
-const forwardOnly = ['depth', 'roughness', 'coat_normal', 'coverage', 'thickness', 'diffuse_furnace', 'depth_meters','object_id','motion','reprojection','light_count','local_visibility','local_lux', ...iblChannels];
+const forwardOnly = ['depth', 'roughness', 'coat_normal', 'coverage', 'thickness', 'diffuse_furnace', 'depth_meters','object_id','motion','reprojection','light_count','local_visibility','local_lux', ...iblChannels, 'probe_weight'];
 const configUrl = id => './scenes/' + id + '.json';
 
 function fallback(error) {
@@ -89,7 +89,58 @@ async function main() {
     return bytes;
   }
 
+  function probeControls() {
+    const grid=scene.render.ibl?.probes;
+    const live=grid && stats().ibl?.probes;
+    $('#probe-panel').hidden=!live;
+    if (!live) return;
+    const [nx]=grid.counts;
+    const n=nx-grid.missing_pages.length;
+    const state=!grid.enabled || !n ? '全局漫射' : n+' / '+nx+' 页';
+    $('#probe-report').textContent=live.valid+' / '+live.nodes+' 有效 · '+state+' · '+(live.resident_bytes/1024).toFixed(1)+' KiB';
+    for(const key of ['enabled','visibility','contact','bounce']) {
+      const input=$('#probe-'+key);
+      input.checked=grid[key];
+      input.disabled=key!=='enabled' && (!grid.enabled || (key==='contact' && scene.geometry.spheres.length>4));
+      input.onchange=()=>editGrid({[key]:input.checked});
+    }
+    const pages=$('#probe-pages');
+    pages.disabled=!grid.enabled;
+    pages.replaceChildren(new Option('全部驻留','none'),new Option('全部缺页','all'));
+    for(let x=0;x<nx;x++) pages.add(new Option('缺第 '+x+' 页',String(x)));
+    if(n<nx-1 && n>0) pages.add(new Option('缺 '+(nx-n)+' 页','custom'));
+    pages.value=n===nx?'none':!n?'all':n===nx-1?String(grid.missing_pages[0]):'custom';
+    pages.onchange=()=>{
+      if(pages.value==='custom') return;
+      const missing=pages.value==='none'?[]:pages.value==='all'?Array.from({length:nx},(_,x)=>x):[+pages.value];
+      editGrid({missing_pages:missing});
+    };
+    const order=$('#probe-order');
+    order.value=grid.order;
+    order.disabled=!grid.enabled;
+    order.onchange=()=>editGrid({order:order.value});
+    const samples=$('#probe-samples');
+    samples.disabled=!grid.enabled;
+    samples.replaceChildren();
+    for(const count of [128,256,512,1024,2048,4096]) {
+      const option=new Option(count+' 条 / 点',count);
+      option.disabled=live.nodes*count>2**21 || live.nodes*count*scene.geometry.blocks.length>2**24;
+      samples.add(option);
+    }
+    samples.value=grid.samples;
+    samples.onchange=()=>editGrid({samples:+samples.value});
+    function editGrid(patch) {
+      try { probes(patch); } catch(error) { probeControls(); report(error); }
+    }
+  }
+  function probes(patch) {
+    const current=scene.render.ibl?.probes;
+    if(!current) throw Error('No probe grid');
+    ibl({probes:{...current,...patch}});
+    return structuredClone(scene.render.ibl.probes);
+  }
   function iblControls() {
+    probeControls();
     const cfg=scene.render.ibl;
     const section=$('#ibl-panel');
     section.hidden=!(cfg || previousIbl);
@@ -117,12 +168,19 @@ async function main() {
       status.input_size.join(' × ')+' · '+status.levels+' 级预滤 · '+(status.resident_bytes/1048576).toFixed(2)+' MiB';
     if (!cfg) return;
     $('#ibl-quality').value=cfg.quality;
-    $('#ibl-hits').disabled=!!scene.model || scene.physics || scene.geometry.spheres.length+scene.geometry.blocks.length>32;
+    $('#ibl-hits').disabled=!!cfg.probes || !!scene.model || scene.physics || scene.geometry.spheres.length+scene.geometry.blocks.length>32;
     iblValues();
   }
   function ibl(patch) {
     const next={...scene.render.ibl,...patch};
-    scene.render.ibl=JSON.parse(lab.ibl(JSON.stringify(next)));
+    const encoded=JSON.stringify(next);
+    if (next.probes && lab.needs_probe_bake(encoded)) {
+      lab.switch_ibl(encoded,currentBytes,currentHdr);
+      refreshScene(currentBytes,true,currentHdr);
+      return structuredClone(scene.render.ibl);
+    }
+    scene.render.ibl=JSON.parse(lab.ibl(encoded));
+    if ('probes' in patch) probeControls();
     iblValues();
     schedule();
     return structuredClone(scene.render.ibl);
@@ -139,7 +197,15 @@ async function main() {
   }
   for (const [name,key] of [['rotation','rotation_deg'],['intensity','intensity'],['background','background'],['hits','local_hits'],['diffuse','diffuse']]) {
     const input=$('#ibl-'+name);
+    if(key==='rotation_deg') input.onchange=()=>{
+      if(!scene.render.ibl?.probes) return;
+      try { ibl({rotation_deg:+input.value}); } catch(error) { report(error); iblControls(); }
+    };
     input.oninput=()=>{
+      if(key==='rotation_deg' && scene.render.ibl?.probes) {
+        input.previousElementSibling.querySelector('output').textContent=input.value+'° · 松开重烘焙';
+        return;
+      }
       const value=input.type==='range'?+input.value:input.type==='checkbox'?input.checked:input.value;
       try { ibl({[key]:value}); } catch(error) { report(error); iblControls(); }
     };
@@ -261,10 +327,11 @@ async function main() {
         pipelineReport();
         panelStamp = now;
       }
-      if(scene.motion && (moving || $('#launch').disabled)) updateTick();
+      if((scene.motion || scene.launch_velocity) && (moving || $('#launch').disabled)) updateTick();
       const sampling = scene.render.path === 'reference' && spp < scene.render.samples;
       if (spp && !document.body.classList.contains('ready')) document.body.classList.add('ready');
       if ($('#launch').disabled !== moving) $('#launch').disabled = moving;
+      if (scene.launch_velocity) $('#pause-roll').disabled=!moving;
       if (scene.render.path === 'reference') {
         $('#spp').textContent = spp;
         $('progress').value = spp;
@@ -283,6 +350,8 @@ async function main() {
 
   function updateDisplay(channel, exposure, filter) {
     lab.display(channel, exposure, filter);
+    $('#probe-key').hidden=channel!=='probe_weight';
+    for(const b of all('[data-probe-view]')) b.setAttribute('aria-pressed',String(b.dataset.probeView===channel));
     $('#lux-legend').hidden = channel !== 'local_lux';
     Object.assign(scene.render, { channel, exposure, smooth: filter });
     for (const b of all('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === channel));
@@ -470,7 +539,7 @@ async function main() {
     const slider=$('#tick');
     if (!slider) return;
     const actual=lab.motion_tick;
-    if (actual > +slider.max) slider.max=actual;
+    if (actual > +slider.max) slider.max=Math.min(actual,3600);
     slider.value=actual;
     slider.previousElementSibling.querySelector('output').textContent=actual;
   }
@@ -554,11 +623,19 @@ async function main() {
     if(stats().raster?.alpha_primitives) {
       control('alpha-layers','透明度与镂空',s.alpha_layers,(d,v)=>d.render.alpha_layers=v);
     }
+    const roll=!!scene.launch_velocity;
+    $('#trajectory').hidden=!roll;
+    $('#scrubber').replaceChildren();
+    const anchor=roll?$('#pause-roll'):$('#spin');
+    anchor.before($('#launch'));
+    if(scene.motion || roll){
+      const now=lab.motion_tick;
+      const tick=control('tick','定位物理步',now,()=>{},{min:0,max:Math.min(3600,Math.max(now,600,(scene.motion?.step_ticks??0)*9+300)),step:1});
+      tick.onchange=()=>seek(+tick.value);
+      if (roll) $('#scrubber').append(tick.previousElementSibling,tick);
+    }
     if(scene.motion){
       control('breakable','允许挡板碎裂',scene.motion.fracture_impulse<1000,(d,v)=>d.motion.fracture_impulse=v ? 0.28 : 1000);
-      const now=lab.motion_tick;
-      const tick=control('tick','定位物理步',now,()=>{},{min:0,max:Math.max(now,600,scene.motion.step_ticks*9+300),step:1});
-      tick.onchange=()=>seek(+tick.value);
       control('cloth','围巾模拟',scene.motion.cloth,(d,v)=>d.motion.cloth=v);
       control('particles','冲击粒子上限',scene.motion.particles,(d,v)=>d.motion.particles=v,{min:0,max:96,step:1});
     }
@@ -763,6 +840,7 @@ async function main() {
     }
     const summary=stats();
     for (const b of all('[data-mode]')) {
+      if (b.dataset.mode==='probe_weight') b.hidden=!summary.ibl?.probes;
       if (iblChannels.includes(b.dataset.mode)) b.hidden=!summary.ibl?.active;
       if (['light_count','local_visibility','local_lux'].includes(b.dataset.mode)) b.hidden = !scene.lighting.local.length;
       b.disabled = (reference && forwardOnly.includes(b.dataset.mode)) || (b.dataset.mode==='reprojection' && !r.stroke_history);
@@ -780,7 +858,7 @@ async function main() {
     $('#limit').textContent = r.samples;
     $('progress').max = r.samples;
     $('#launch').hidden = !scene.physics;
-    $('#launch').textContent=scene.motion?'播放过桥':'弹起刚体';
+    $('#launch').textContent=scene.motion?'播放过桥':scene.launch_velocity?'回放滚动':'弹起刚体';
     $('#spin').hidden = scene.physics;
     $('#command').textContent = './xd render ' + (index < 0 ? scene.id + '.json' : scene.id) +
       (reference ? ' --set \'/render/path="reference"\'' : '') + (r.finishes ? '' : ' --set /render/finishes=false') + ' --out frame.png';
@@ -835,8 +913,16 @@ async function main() {
     lab.orbit(dx, dy, zoom);
     schedule();
   }
+  function pauseRoll() {
+    lab.pause_roll();
+    updateTick();
+    schedule();
+  }
   function launch() {
-    if(scene.motion && !lab.moving && stats().physics_ticks) showScene(config(),currentBytes,true);
+    if(!lab.moving && stats().physics_ticks){
+      if (scene.motion) showScene(config(),currentBytes,true);
+      else if (scene.launch_velocity) seek(0);
+    }
     lab.launch();schedule();
   }
   function reset() { ++requestId; showScene(original, currentBytes, false, originalHdr); }
@@ -881,6 +967,8 @@ async function main() {
   };
   $('#reset').onclick = reset;
   $('#launch').onclick = launch;
+  $('#pause-roll').onclick=pauseRoll;
+  for(const b of all('[data-probe-view]')) b.onclick=()=>display(b.dataset.probeView);
   $('#spin').onclick = () => spin(!spinning);
   $('#export').onclick = () => {
     const a = document.createElement('a');
@@ -929,6 +1017,6 @@ async function main() {
   }
   window.xd = Object.freeze({ roadmap, version: 1, list: () => [...demos], load, config, stats, resize: size,
     device, recover, features: async () => structuredClone(catalog), preset,
-    ibl, intensity, time, seek, waterHeight: (x,z)=>lab.water_height(x,z), finish, shading, display, orbit, spin, launch, idle, reset });
+    ibl, probes, intensity, time, seek, waterHeight: (x,z)=>lab.water_height(x,z), finish, shading, display, orbit, spin, launch, pauseRoll, idle, reset });
 }
 main().catch(fallback);

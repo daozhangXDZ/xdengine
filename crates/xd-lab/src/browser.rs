@@ -130,6 +130,17 @@ impl Lab {
         if channel == Channel::Reprojection && session.file.render.stroke_history == 0. {
             return Err("reprojection needs history".into());
         }
+        if channel == Channel::ProbeWeight
+            && session
+                .file
+                .render
+                .ibl
+                .as_ref()
+                .and_then(|i| i.probes.as_ref())
+                .is_none()
+        {
+            return Err("probe_weight requires probes".into());
+        }
         if channel.is_ibl()
             && !matches!(&session.pipeline,Pipeline::Forward(f) if f.ibl_report().is_some())
         {
@@ -178,6 +189,17 @@ impl Lab {
             .set_light_intensity(&self.gpu, id, cd)?;
         Ok(())
     }
+    /// Compare parsed f32 values, including full edits round-tripped through JS.
+    pub fn needs_probe_bake(&self, value: &str) -> Result<bool, JsValue> {
+        let next: xd_scene::Ibl = serde_json::from_str(value).map_err(|e| e.to_string())?;
+        let current = self
+            .session
+            .as_ref()
+            .and_then(|s| s.file().render.ibl.as_ref())
+            .ok_or("No IBL")?;
+        current.check_source(&next)?;
+        Ok(current.probes.is_some() && next.probes.is_some() && !current.same_probe_bake(&next))
+    }
     pub fn ibl(&mut self, value: &str) -> Result<String, JsValue> {
         let next = serde_json::from_str(value).map_err(|e| e.to_string())?;
         let session = self.session.as_mut().ok_or("No scene")?;
@@ -202,6 +224,10 @@ impl Lab {
             .ok_or("No environment")?;
         env.height(x, z).ok_or_else(|| "No water".into())
     }
+    pub fn pause_roll(&mut self) -> Result<(), JsValue> {
+        self.session.as_mut().ok_or("No scene")?.pause_roll()?;
+        Ok(())
+    }
     pub fn launch(&mut self) -> Result<(), JsValue> {
         self.session.as_mut().ok_or("No scene")?.launch()?;
         Ok(())
@@ -217,8 +243,7 @@ impl Lab {
     pub fn motion_tick(&self) -> u32 {
         self.session
             .as_ref()
-            .and_then(|s| s.simulation.as_ref()?.motion())
-            .map_or(0, |m| m.tick)
+            .map_or(0, |s| s.ticks.min(u64::from(u32::MAX)) as u32)
     }
     #[wasm_bindgen(getter)]
     pub fn moving(&self) -> bool {

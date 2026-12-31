@@ -2,6 +2,7 @@ use super::*;
 
 pub(super) struct Passes {
     pub ibl: Option<ibl::Maps>,
+    pub probes: Option<probes::Atlas>,
     pub rig: Option<lights::Rig>,
     pub policy: xd_scene::PipelineOptions,
     pub timer: Option<timer::Timer>,
@@ -121,6 +122,9 @@ impl Targets {
                     entry(18, ibl.sh.as_entire_binding()),
                     tex(19, &ibl.cosine),
                 ]);
+            }
+            if let Some(probes) = &p.probes {
+                bindings.push(entry(20, probes.buffer.as_entire_binding()));
             }
             group(pipeline, &bindings)
         };

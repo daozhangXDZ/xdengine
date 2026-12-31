@@ -543,6 +543,127 @@ try {
   await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.file==='studio_small_09.hdr');
   await idle();
   await page.setViewportSize({width:1360,height:850});
+  console.log('Checking baked probes, rolling sphere, page eviction and recovery');
+  await assert.rejects(page.evaluate(()=>window.xd.display('probe_weight')));
+  await assert.rejects(page.evaluate(()=>window.xd.pauseRoll()));
+  const room=await load('atrium');
+  assert.equal(room.ibl.probes.nodes,768);
+  assert.equal(room.ibl.probes.resident_bytes,768*304);
+  assert.ok(room.pipeline.graph.resources.some(r=>r.name==='light_probes' && r.bytes===768*304));
+  assert.equal(room.ibl.probes.page_writes,0);
+  assert.ok(await page.isVisible('#probe-panel'));
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:'artifacts/atrium-web.png',fullPage:true});
+  const bright=await probe();
+  await page.click('#launch');
+  await page.waitForFunction(()=>window.xd.stats().physics_ticks>21);
+  await page.click('#pause-roll');
+  const stopped=await idle();
+  assert.ok(!stopped.moving && stopped.sphere_centers[0][0] > -2.1);
+  assert.equal(await page.inputValue('#tick'),String(stopped.physics_ticks));
+  await page.evaluate(()=>{window.xd.launch();window.xd.pauseRoll();});
+  const restarted=await idle();
+  assert.equal(restarted.physics_ticks,0);
+  assert.deepEqual(restarted.sphere_centers,room.sphere_centers);
+  await page.evaluate(()=>window.xd.seek(120));
+  await page.evaluate(()=>window.xd.orbit(.07,.015));
+  const door=await idle();
+  const roomCamera=await page.evaluate(()=>window.xd.config().camera);
+  assert.ok(Math.abs(door.sphere_centers[0][0])<.15 && door.physics_ticks===120);
+  const occupied=await probe();
+  assert.notDeepEqual(bright.samples,occupied.samples);
+  const checkDoor=async()=>{
+    const current=await idle();
+    assert.equal(current.physics_ticks,120);
+    assert.deepEqual(current.sphere_centers,door.sphere_centers);
+    assert.deepEqual(await page.evaluate(()=>window.xd.config().camera),roomCamera);
+    assert.equal(await page.inputValue('#tick'),'120');
+    return current.ibl.probes;
+  };
+  await page.selectOption('#probe-pages','7');
+  const partial=await checkDoor();
+  assert.equal(partial.missing_mask,128);
+  assert.equal(partial.page_writes,1);
+  await page.selectOption('#probe-pages','all');
+  const emptyGrid=await checkDoor();
+  assert.equal(emptyGrid.missing_mask,65535);
+  assert.equal(emptyGrid.page_writes,16);
+  const globalSky=await probe();
+  assert.notDeepEqual(globalSky.samples,occupied.samples);
+  await page.evaluate(()=>window.xd.recover());
+  assert.equal((await checkDoor()).missing_mask,65535);
+  closePixels(globalSky,await probe());
+  await page.selectOption('#probe-pages','none');
+  assert.equal((await checkDoor()).page_writes,32);
+  closePixels(occupied,await probe());
+  const generation=(await idle()).pipeline.graph.generation;
+  const fullGrid=await page.evaluate(()=>window.xd.config().render.ibl.probes);
+  for (const [missing_pages,writes] of [[[7],33],[[7],33],[[],34]]) {
+    await page.evaluate(g=>window.xd.probes(g),{...fullGrid,missing_pages});
+    assert.equal((await checkDoor()).page_writes,writes);
+    assert.equal((await idle()).pipeline.graph.generation,generation);
+  }
+  closePixels(occupied,await probe());
+  await page.uncheck('#probe-enabled');
+  await checkDoor();
+  closePixels(globalSky,await probe());
+  await page.check('#probe-enabled');
+  await page.uncheck('#probe-contact');
+  assert.equal((await idle()).ibl.settings.probes.contact,false);
+  await page.check('#probe-contact');
+  await checkDoor();
+  closePixels(occupied,await probe());
+  await page.click('[data-probe-view=probe_weight]');
+  await idle();
+  assert.ok(await page.isDisabled('#ev'));
+  assert.ok(await page.isVisible('#probe-key'));
+  const weights=await probe();
+  await page.uncheck('#probe-visibility');
+  await checkDoor();
+  assert.notDeepEqual(weights.samples,(await probe()).samples);
+  await page.check('#probe-visibility');
+  await page.selectOption('#probe-order','sh9');
+  assert.equal((await checkDoor()).resident_bytes,768*160);
+  await page.selectOption('#probe-order','sh18');
+  assert.equal((await checkDoor()).resident_bytes,768*304);
+  await page.uncheck('#probe-bounce');
+  assert.equal((await checkDoor()).page_writes,0);
+  assert.equal((await idle()).channel,'probe_weight');
+  await page.check('#probe-bounce');
+  await page.evaluate(()=>window.xd.display('beauty'));
+  await checkDoor();
+  closePixels(occupied,await probe());
+  for (const patch of [{missing_pages:[16]},{missing_pages:[2,2]},{counts:[17,2,2]}]) {
+    await assert.rejects(page.evaluate(p=>window.xd.probes(p),patch));
+  }
+  await checkDoor();
+  closePixels(occupied,await probe());
+  await page.evaluate(()=>window.xd.seek(202));
+  assert.ok((await idle()).sphere_centers[0][0]>1.4);
+  await page.evaluate(()=>window.xd.reset());
+  await idle();
+  closePixels(bright,await probe());
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:'artifacts/atrium-mobile.png',fullPage:true});
+  await page.selectOption('#probe-samples','256');
+  assert.equal((await idle()).ibl.settings.probes.samples,256);
+  await page.selectOption('#ibl-source','lobe');
+  await page.waitForFunction(()=>window.xd.stats().ibl.settings.source.kind==='lobe');
+  await idle();
+  const roomLobe=await probe();
+  await assert.rejects(page.evaluate(()=>window.xd.ibl({rotation_deg:90,source:{kind:'constant',rgb:[1,1,1]}})));
+  await page.evaluate(()=>window.xd.ibl({rotation_deg:130}));
+  await idle();
+  assert.notDeepEqual(roomLobe.samples,(await probe()).samples);
+  await page.selectOption('#ibl-source','off');
+  await page.waitForFunction(()=>!window.xd.stats().ibl);
+  assert.ok(await page.isHidden('#probe-panel'));
+  await page.selectOption('#ibl-source','constant');
+  await page.waitForFunction(()=>window.xd.stats().ibl?.probes?.nodes===768);
+  await idle();
+  await page.setViewportSize({width:1360,height:850});
   // Reuse the caller's GLB immediately, before the scene JSON has arrived.
   await page.evaluate(async () => {
     const glb = new Uint8Array(await (await fetch('./scenes/camera.glb')).arrayBuffer());
@@ -690,7 +811,8 @@ try {
   if (process.env.XD_BENCH) {
     const measurements = [];
     const onlyIbl = process.env.XD_BENCH==='ibl';
-    const tracks = [...new Set(['studio','laguna', ...(onlyIbl ? [] : ['arcade','crossing', ...manifest.features.map(f => f.scene)])])]
+    const onlyProbes=process.env.XD_BENCH==='probes';
+    const tracks = [...new Set(['studio','laguna', ...(onlyProbes?['atrium']:onlyIbl ? [] : ['atrium','arcade','crossing', ...manifest.features.map(f => f.scene)])])]
       .flatMap(id => id === 'amber' ? [{ id, preset: 'opaque' }, { id }] : [{ id }]);
     for (const {id, preset} of tracks) {
       // Consecutive tracks may have the same ID. Wait for the new session
@@ -720,7 +842,7 @@ try {
       measurements.push({ ...result, preset });
       console.log(id, preset ?? 'default', 'idle submissions', result.idleSubmits, 'rAF p95', result.p95);
     }
-    await writeFile(onlyIbl?'artifacts/ibl-web.json':'artifacts/materials-web.json', JSON.stringify({ chromium: browser.version(), measurements }) + '\n');
+    await writeFile(onlyProbes?'artifacts/probes-web.json':onlyIbl?'artifacts/ibl-web.json':'artifacts/materials-web.json', JSON.stringify({ chromium: browser.version(), measurements }) + '\n');
   }
   await load('ink');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

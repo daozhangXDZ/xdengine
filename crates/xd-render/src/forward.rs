@@ -10,6 +10,8 @@ use xd_scene::{
 mod finish;
 mod graph;
 mod ibl;
+mod probes;
+pub use probes::bake_probes;
 mod indirect;
 mod lights;
 mod timer;
@@ -122,6 +124,7 @@ impl Frame {
             Channel::Irradiance => 17.,
             Channel::IblDiffuse => 18.,
             Channel::IblSpecular => 19.,
+            Channel::ProbeWeight => 20.,
         };
         Self {
             vp: camera.view_projection(aspect).to_cols_array_2d(),
@@ -759,6 +762,7 @@ pub struct Stats {
     pub environment_draws: u32,
 }
 pub struct Forward {
+    initial_ibl: Option<xd_scene::Ibl>,
     generation: u32,
     indirect: Option<indirect::Indirect>,
     fallback: Option<&'static str>,
@@ -798,6 +802,15 @@ impl Forward {
         if file.render.channel.is_ibl() && ibl.is_none() {
             return Err("IBL diagnostic requires a loaded environment".into());
         }
+        let probes = if let (Some(_), Some(config)) = (&ibl, &file.render.ibl) {
+            config
+                .probes
+                .as_ref()
+                .map(|g| probes::Atlas::new(gpu, g, config, &file.geometry, model))
+                .transpose()?
+        } else {
+            None
+        };
         let module = device.create_shader_module(w::ShaderModuleDescriptor {
             label: Some("XD Forward"),
             source: w::ShaderSource::Wgsl(ibl::shader(
@@ -806,6 +819,11 @@ impl Forward {
                         || file.render.pipeline.lights != xd_scene::LightMode::All,
                 ),
                 ibl.is_some(),
+                file.render
+                    .ibl
+                    .as_ref()
+                    .and_then(|cfg| cfg.probes.as_ref())
+                    .map(|grid| grid.order),
             )),
         });
         let layers = Layers::new(device, file);
@@ -893,6 +911,7 @@ impl Forward {
         let (indirect, fallback) = indirect::Indirect::create(gpu, &mut batches, policy);
         let passes = Passes {
             ibl,
+            probes,
             rig: lights::Rig::create(device, file, &depth),
             policy,
             timer: timer::Timer::new(device),
@@ -945,6 +964,7 @@ impl Forward {
         stats.ggx_lut_bytes = passes.lut.as_ref().map_or(0, w::Buffer::size);
         stats.finish_bytes = passes.layers.table.size();
         let layout = graph::Layout {
+            probe_bytes: passes.probes.as_ref().map_or(0, |p| p.buffer.size()),
             ibl_bytes: passes.ibl.as_ref().map_or(0, |maps| maps.bytes),
             size: [file.render.width, file.render.height],
             epoch: graph::next_epoch(),
@@ -962,6 +982,7 @@ impl Forward {
         };
         Ok(Self {
             generation: gpu.generation,
+            initial_ibl: file.render.ibl.clone(),
             layout,
             plans: layout.plans()?,
             active: 3,
@@ -1028,6 +1049,9 @@ impl Forward {
             "direct_fallback":self.fallback,"indirect_bytes":self.layout.indirect_bytes,
             "candidates":self.stats.instances,"submitted_instances":if policy.hide_instances{0}else{self.stats.instances}})
     }
+    pub fn probe_report(&self) -> Option<Value> {
+        self.passes.probes.as_ref().map(probes::Atlas::report)
+    }
     pub fn ibl_report(&self) -> Option<&Value> {
         self.passes.ibl.as_ref().map(|maps| &maps.report)
     }
@@ -1085,7 +1109,25 @@ impl Forward {
         scene: &Scene,
     ) -> Result<(), String> {
         gpu.check_generation(self.generation)?;
+        // Reject incompatible snapshots before writing any pages, history or
+        // parameters used to interpret the previous frame's linear target.
+        if self.sphere_count != scene.spheres.len()
+            || self.positions.len() != scene.spheres.len() + scene.blocks.len()
+        {
+            return Err("changed topology requires reloading the scene".into());
+        }
         let r = &file.render;
+        match (&self.initial_ibl, &r.ibl) {
+            (None, None) => {}
+            (Some(initial), Some(next)) => initial.check_reuse(next)?,
+            _ => return Err("IBL layout changed, reload scene".into()),
+        }
+        if r.channel.is_ibl() && self.passes.ibl.is_none() {
+            return Err("IBL diagnostic requires a loaded environment".into());
+        }
+        if r.channel == Channel::ProbeWeight && self.passes.probes.is_none() {
+            return Err("probe_weight requires probes".into());
+        }
         let mut frame = Frame::new(
             file.camera,
             &file.lighting,
@@ -1123,13 +1165,21 @@ impl Forward {
             frame.absorption = Vec3::from(env.absorption_per_m).extend(0.).into();
             frame.waves = env.waves();
         }
-        self.linear_scale = 1.;
-        if let Some(maps) = &self.passes.ibl {
-            let cfg = r.ibl.as_ref().ok_or("IBL layout changed, reload scene")?;
-            if r.channel == Channel::Beauty || r.channel.is_ibl() {
+        let mut linear_scale = 1.;
+        if let (Some(maps), Some(cfg)) = (&self.passes.ibl, &r.ibl) {
+            if let Some(atlas) = &mut self.passes.probes {
+                let grid = cfg
+                    .probes
+                    .as_ref()
+                    .ok_or("probe layout changed, reload scene")?;
+                atlas.prepare(&gpu.queue, &mut frame, grid, scene, &file.geometry)?;
+            }
+            if r.channel == Channel::Beauty
+                || (r.channel.is_ibl() && r.channel != Channel::ProbeWeight)
+            {
                 let direct = r.channel == Channel::Beauty
                     && (file.lighting.intensity > 0. || !file.lighting.local.is_empty());
-                self.linear_scale =
+                linear_scale =
                     ibl::linear_scale(maps.peak, cfg.intensity, r.pipeline.ambient_scale, direct);
             }
             let (s, c) = cfg.rotation_deg.to_radians().sin_cos();
@@ -1145,7 +1195,7 @@ impl Forward {
                 } else {
                     0.
                 },
-                self.linear_scale,
+                linear_scale,
             ];
             if r.shading == Shading::default() {
                 frame.style[0] = 1.;
@@ -1186,11 +1236,6 @@ impl Forward {
         }
         let mut changed = self.last_shadow != Some(frame.light) || !r.pipeline.cache_shadows;
         let mut local_dirty = self.local_dirty || !r.pipeline.cache_shadows;
-        if self.sphere_count != scene.spheres.len()
-            || self.positions.len() != scene.spheres.len() + scene.blocks.len()
-        {
-            return Err("changed topology requires reloading the scene".into());
-        }
         if file.physics {
             let counts = [self.sphere_count, self.positions.len() - self.sphere_count];
             let mut start = 0;
@@ -1235,7 +1280,7 @@ impl Forward {
         let [r, g, b] = file
             .lighting
             .background
-            .map(|value| f64::from(value) / f64::from(self.linear_scale));
+            .map(|value| f64::from(value) / f64::from(linear_scale));
         let bg = if frame.info[0] >= 10. {
             w::Color::TRANSPARENT
         } else {
@@ -1342,6 +1387,7 @@ impl Forward {
             timer.finish();
         }
         gpu.queue.submit([encoder.finish()]);
+        self.linear_scale = linear_scale;
         Ok(())
     }
 }

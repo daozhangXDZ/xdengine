@@ -454,6 +454,24 @@
       "disable": "/finishes/0/iridescence=0"
     },
     {
+      "id": "light_probe",
+      "title": "体积漫反射探针与隔墙可见性",
+      "status": "baseline",
+      "family": "L06",
+      "scene": "atrium",
+      "requirements": "docs/features/light_probe/requirements.md",
+      "design": "docs/features/light_probe/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "task": "light_probe",
+      "evidence": "docs/baselines/probes.md"
+    },
+    {
       "id": "mirror",
       "title": "水平单跳平面镜",
       "status": "experiment",
@@ -625,6 +643,23 @@
       "task": "special_surfaces",
       "evidence": "docs/baselines/gaze.md",
       "disable": "/finishes/0/skin/weight=0"
+    },
+    {
+      "id": "sky_bake",
+      "title": "静态天空光烘焙",
+      "status": "baseline",
+      "family": "L05",
+      "scene": "atrium",
+      "requirements": "docs/features/sky_bake/requirements.md",
+      "design": "docs/features/sky_bake/design.md",
+      "acceptance": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "task": "light_probe",
+      "evidence": "docs/baselines/probes.md"
     },
     {
       "id": "stride_pose",

@@ -29,6 +29,7 @@ gpu-test:
 	python3 scripts/check-crossing.py
 	python3 scripts/check-pipeline.py
 	python3 scripts/check-ibl.py
+	python3 scripts/check-probes.py
 
 web:
 	./scripts/build-web.sh
@@ -50,8 +51,19 @@ movie:
 	./scripts/record-crossing.sh
 
 demos:
-	@for id in gaze orbis passage headland vitrail arcade laguna; do \
+	@for id in gaze orbis passage headland vitrail arcade laguna atrium; do \
 		./xd render $$id --out artifacts/demos/$$id.png --linear artifacts/demos/$$id.pfm || exit 1; \
+	done
+	./xd bake atrium > artifacts/demos/atrium-sh.json
+	./xd render atrium --tick 120 --out artifacts/demos/atrium-door.png
+	./xd render atrium --tick 200 --out artifacts/demos/atrium-dark.png
+	./xd render atrium --set /render/ibl/probes=null --out artifacts/demos/atrium-global.png
+	./xd render atrium --set '/render/ibl/probes/order="sh9"' --out artifacts/demos/atrium-sh9.png
+	./xd render atrium --set /render/ibl/probes/visibility=false --out artifacts/demos/atrium-leak.png
+	./xd render atrium --set /render/ibl/probes/bounce=false --out artifacts/demos/atrium-bounce-off.png
+	./xd render atrium --set '/render/ibl/probes/missing_pages=[7,8]' --set '/render/channel="probe_weight"' --out artifacts/demos/atrium-pages.png
+	@for channel in irradiance ibl_diffuse ibl_specular probe_weight; do \
+		./xd render atrium --set "/render/channel=\"$$channel\"" --out artifacts/demos/atrium-$$channel.png --linear artifacts/demos/atrium-$$channel.pfm || exit 1; \
 	done
 	./xd render laguna --set /render/ibl=null --out artifacts/demos/laguna-off.png
 	./xd render laguna --set /render/ibl/local_hits=false --out artifacts/demos/laguna-distant.png

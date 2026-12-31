@@ -1,0 +1,785 @@
+{
+  "units": "ms",
+  "options": [
+    "--mode",
+    "orbit",
+    "--warmup",
+    "300",
+    "--frames",
+    "1800",
+    "--set",
+    "/render/width=960",
+    "--set",
+    "/render/height=600"
+  ],
+  "tracks": {
+    "studio-before": {
+      "runs": [
+        {
+          "p50": 1.81596,
+          "p95": 4.89754,
+          "p99": 6.61167,
+          "first_wait": 11.4067,
+          "session": 12.3982
+        },
+        {
+          "p50": 1.32404,
+          "p95": 2.61804,
+          "p99": 3.813,
+          "first_wait": 9.7675,
+          "session": 5.8375
+        },
+        {
+          "p50": 1.66088,
+          "p95": 3.85379,
+          "p99": 4.98875,
+          "first_wait": 13.1094,
+          "session": 12.5464
+        }
+      ],
+      "median": {
+        "p50": 1.66088,
+        "p95": 3.85379,
+        "p99": 4.98875,
+        "first_wait": 11.4067,
+        "session": 12.3982
+      },
+      "timed": {
+        "p50": 1.42675,
+        "p95": 3.92704,
+        "p99": 5.229,
+        "first_wait": 10.0066,
+        "session": 6.5494,
+        "gpu_main_ms": {
+          "p50": 0.475417,
+          "p95": 2.58175,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.1105,
+          "p95": 0.47133,
+          "p99": 0.85992
+        },
+        "host_wait_ms": {
+          "p50": 1.28279,
+          "p95": 3.80783,
+          "p99": 5.07183
+        },
+        "ibl": null,
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "studio": {
+      "runs": [
+        {
+          "p50": 1.40079,
+          "p95": 2.88825,
+          "p99": 4.13371,
+          "first_wait": 12.7011,
+          "session": 11.3334
+        },
+        {
+          "p50": 1.32825,
+          "p95": 2.67375,
+          "p99": 3.82933,
+          "first_wait": 8.5402,
+          "session": 6.2286
+        },
+        {
+          "p50": 1.35192,
+          "p95": 2.42842,
+          "p99": 2.91912,
+          "first_wait": 11.4055,
+          "session": 9.7552
+        }
+      ],
+      "median": {
+        "p50": 1.35192,
+        "p95": 2.67375,
+        "p99": 3.82933,
+        "first_wait": 11.4055,
+        "session": 9.7552
+      },
+      "timed": {
+        "p50": 1.61346,
+        "p95": 4.17446,
+        "p99": 5.73542,
+        "first_wait": 11.4641,
+        "session": 8.4158,
+        "gpu_main_ms": {
+          "p50": 0.627625,
+          "p95": 2.6585419999999997,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.24583,
+          "p95": 0.57854,
+          "p99": 1.15742
+        },
+        "host_wait_ms": {
+          "p50": 1.30342,
+          "p95": 3.84696,
+          "p99": 5.19912
+        },
+        "ibl": null,
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "laguna-before": {
+      "runs": [
+        {
+          "p50": 2.70308,
+          "p95": 4.20975,
+          "p99": 5.79475,
+          "first_wait": 18.2121,
+          "session": 14.8178
+        },
+        {
+          "p50": 2.93554,
+          "p95": 4.20983,
+          "p99": 5.33387,
+          "first_wait": 19.229,
+          "session": 21.7998
+        },
+        {
+          "p50": 2.83537,
+          "p95": 4.40163,
+          "p99": 5.76513,
+          "first_wait": 21.0075,
+          "session": 23.6006
+        }
+      ],
+      "median": {
+        "p50": 2.83537,
+        "p95": 4.20983,
+        "p99": 5.76513,
+        "first_wait": 19.229,
+        "session": 21.7998
+      },
+      "timed": {
+        "p50": 1.52275,
+        "p95": 4.84204,
+        "p99": 5.96646,
+        "first_wait": 17.1964,
+        "session": 16.7612,
+        "gpu_main_ms": {
+          "p50": 0.784875,
+          "p95": 3.13225,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.13267,
+          "p95": 0.539,
+          "p99": 0.99821
+        },
+        "host_wait_ms": {
+          "p50": 1.29483,
+          "p95": 4.05575,
+          "p99": 5.22258
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 4096,
+          "face_size": 256,
+          "input_size": [
+            1024,
+            512
+          ],
+          "levels": 7,
+          "linear_scale": 1.0,
+          "mean_rgb": [
+            0.5072798132896423,
+            0.47867390513420105,
+            0.6093701124191284
+          ],
+          "panorama_upload_bytes": 5592400,
+          "precompute_dispatches": 8,
+          "resident_bytes": 4244880,
+          "samples": 1024,
+          "settings": {
+            "background": true,
+            "diffuse": "cosine",
+            "intensity": 1.0,
+            "local_hits": true,
+            "quality": "high",
+            "rotation_deg": 136.0,
+            "source": {
+              "file": "venice_sunset.hdr",
+              "kind": "hdr"
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "laguna": {
+      "runs": [
+        {
+          "p50": 2.67325,
+          "p95": 4.13867,
+          "p99": 5.68346,
+          "first_wait": 15.5564,
+          "session": 16.6663
+        },
+        {
+          "p50": 2.98254,
+          "p95": 4.37483,
+          "p99": 5.56612,
+          "first_wait": 18.2535,
+          "session": 15.6078
+        },
+        {
+          "p50": 1.55817,
+          "p95": 4.17013,
+          "p99": 5.53121,
+          "first_wait": 14.8103,
+          "session": 19.7632
+        }
+      ],
+      "median": {
+        "p50": 2.67325,
+        "p95": 4.17013,
+        "p99": 5.56612,
+        "first_wait": 15.5564,
+        "session": 16.6663
+      },
+      "timed": {
+        "p50": 1.5445,
+        "p95": 4.22596,
+        "p99": 5.69842,
+        "first_wait": 26.3884,
+        "session": 19.6283,
+        "gpu_main_ms": {
+          "p50": 0.78325,
+          "p95": 3.0284999999999997,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.17592,
+          "p95": 0.55333,
+          "p99": 1.05583
+        },
+        "host_wait_ms": {
+          "p50": 1.29596,
+          "p95": 3.85342,
+          "p99": 5.15908
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 4096,
+          "face_size": 256,
+          "input_size": [
+            1024,
+            512
+          ],
+          "levels": 7,
+          "linear_scale": 1.0,
+          "mean_rgb": [
+            0.5072798132896423,
+            0.47867390513420105,
+            0.6093701124191284
+          ],
+          "panorama_upload_bytes": 5592400,
+          "precompute_dispatches": 8,
+          "resident_bytes": 4244880,
+          "samples": 1024,
+          "settings": {
+            "background": true,
+            "diffuse": "cosine",
+            "intensity": 1.0,
+            "local_hits": true,
+            "quality": "high",
+            "rotation_deg": 136.0,
+            "source": {
+              "file": "venice_sunset.hdr",
+              "kind": "hdr"
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "global": {
+      "runs": [
+        {
+          "p50": 1.51246,
+          "p95": 2.86358,
+          "p99": 3.49308,
+          "first_wait": 4.4933,
+          "session": 11.1355
+        },
+        {
+          "p50": 1.57817,
+          "p95": 3.02338,
+          "p99": 4.23646,
+          "first_wait": 4.526,
+          "session": 14.0776
+        },
+        {
+          "p50": 1.43458,
+          "p95": 3.85429,
+          "p99": 5.31846,
+          "first_wait": 7.1645,
+          "session": 16.0463
+        }
+      ],
+      "median": {
+        "p50": 1.51246,
+        "p95": 3.02338,
+        "p99": 4.23646,
+        "first_wait": 4.526,
+        "session": 14.0776
+      },
+      "timed": {
+        "p50": 1.45879,
+        "p95": 3.37846,
+        "p99": 5.34733,
+        "first_wait": 4.6072,
+        "session": 11.5303,
+        "gpu_main_ms": {
+          "p50": 0.31083299999999997,
+          "p95": 1.534208,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.15629,
+          "p95": 0.48787,
+          "p99": 1.11983
+        },
+        "host_wait_ms": {
+          "p50": 1.28317,
+          "p95": 2.61104,
+          "p99": 4.92479
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 1024,
+          "face_size": 128,
+          "input_size": [
+            512,
+            256
+          ],
+          "levels": 6,
+          "linear_scale": 2.0,
+          "mean_rgb": [
+            0.7900000214576721,
+            0.9049999713897705,
+            1.0
+          ],
+          "panorama_upload_bytes": 1398096,
+          "precompute_dispatches": 7,
+          "resident_bytes": 1099152,
+          "samples": 256,
+          "settings": {
+            "background": false,
+            "diffuse": "sh9",
+            "intensity": 0.7200000286102295,
+            "local_hits": false,
+            "quality": "balanced",
+            "rotation_deg": 0.0,
+            "source": {
+              "kind": "constant",
+              "rgb": [
+                0.7900000214576721,
+                0.9049999713897705,
+                1.0
+              ]
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "sh9": {
+      "runs": [
+        {
+          "p50": 1.56508,
+          "p95": 3.07167,
+          "p99": 6.38408,
+          "first_wait": 5.764,
+          "session": 71.466
+        },
+        {
+          "p50": 2.84275,
+          "p95": 4.26363,
+          "p99": 5.46454,
+          "first_wait": 4.4682,
+          "session": 64.838
+        },
+        {
+          "p50": 1.49354,
+          "p95": 4.56154,
+          "p99": 6.43771,
+          "first_wait": 8.3443,
+          "session": 68.2626
+        }
+      ],
+      "median": {
+        "p50": 1.56508,
+        "p95": 4.26363,
+        "p99": 6.38408,
+        "first_wait": 5.764,
+        "session": 68.2626
+      },
+      "timed": {
+        "p50": 1.3545,
+        "p95": 2.65683,
+        "p99": 3.98687,
+        "first_wait": 4.6871,
+        "session": 63.506,
+        "gpu_main_ms": {
+          "p50": 0.454125,
+          "p95": 1.635959,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.08017,
+          "p95": 0.18579,
+          "p99": 0.31679
+        },
+        "host_wait_ms": {
+          "p50": 1.27108,
+          "p95": 2.54508,
+          "p99": 3.81633
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 1024,
+          "face_size": 128,
+          "input_size": [
+            512,
+            256
+          ],
+          "levels": 6,
+          "linear_scale": 2.0,
+          "mean_rgb": [
+            0.7900000214576721,
+            0.9049999713897705,
+            1.0
+          ],
+          "panorama_upload_bytes": 1398096,
+          "precompute_dispatches": 7,
+          "probes": {
+            "basis": "world_sh_e_over_pi",
+            "missing_mask": 0,
+            "nodes": 768,
+            "page_bytes": 7680,
+            "page_writes": 0,
+            "resident_bytes": 122880,
+            "terms": 9,
+            "valid": 735
+          },
+          "resident_bytes": 1099152,
+          "samples": 256,
+          "settings": {
+            "background": false,
+            "diffuse": "sh9",
+            "intensity": 0.7200000286102295,
+            "local_hits": false,
+            "probes": {
+              "bounce": true,
+              "contact": true,
+              "counts": [
+                16,
+                6,
+                8
+              ],
+              "enabled": true,
+              "missing_pages": [],
+              "order": "sh9",
+              "origin": [
+                -3.450000047683716,
+                0.12999999523162842,
+                -1.840000033378601
+              ],
+              "samples": 512,
+              "spacing": [
+                0.46000000834465027,
+                0.5299999713897705,
+                0.5299999713897705
+              ],
+              "visibility": true
+            },
+            "quality": "balanced",
+            "rotation_deg": 0.0,
+            "source": {
+              "kind": "constant",
+              "rgb": [
+                0.7900000214576721,
+                0.9049999713897705,
+                1.0
+              ]
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "sh18-open": {
+      "runs": [
+        {
+          "p50": 1.69812,
+          "p95": 4.00562,
+          "p99": 5.53487,
+          "first_wait": 5.7841,
+          "session": 76.2368
+        },
+        {
+          "p50": 1.58071,
+          "p95": 3.23962,
+          "p99": 5.47925,
+          "first_wait": 4.5441,
+          "session": 65.4061
+        },
+        {
+          "p50": 2.72908,
+          "p95": 5.52946,
+          "p99": 6.83025,
+          "first_wait": 6.9748,
+          "session": 67.3154
+        }
+      ],
+      "median": {
+        "p50": 1.69812,
+        "p95": 4.00562,
+        "p99": 5.53487,
+        "first_wait": 5.7841,
+        "session": 67.3154
+      },
+      "timed": {
+        "p50": 1.37196,
+        "p95": 3.91933,
+        "p99": 5.25212,
+        "first_wait": 4.6826,
+        "session": 66.6215,
+        "gpu_main_ms": {
+          "p50": 0.643625,
+          "p95": 2.3737909999999998,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.08875,
+          "p95": 0.39871,
+          "p99": 0.78342
+        },
+        "host_wait_ms": {
+          "p50": 1.27592,
+          "p95": 3.79363,
+          "p99": 5.09283
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 1024,
+          "face_size": 128,
+          "input_size": [
+            512,
+            256
+          ],
+          "levels": 6,
+          "linear_scale": 2.0,
+          "mean_rgb": [
+            0.7900000214576721,
+            0.9049999713897705,
+            1.0
+          ],
+          "panorama_upload_bytes": 1398096,
+          "precompute_dispatches": 7,
+          "probes": {
+            "basis": "world_sh_e_over_pi",
+            "missing_mask": 0,
+            "nodes": 768,
+            "page_bytes": 14592,
+            "page_writes": 0,
+            "resident_bytes": 233472,
+            "terms": 18,
+            "valid": 735
+          },
+          "resident_bytes": 1099152,
+          "samples": 256,
+          "settings": {
+            "background": false,
+            "diffuse": "sh9",
+            "intensity": 0.7200000286102295,
+            "local_hits": false,
+            "probes": {
+              "bounce": true,
+              "contact": true,
+              "counts": [
+                16,
+                6,
+                8
+              ],
+              "enabled": true,
+              "missing_pages": [],
+              "order": "sh18",
+              "origin": [
+                -3.450000047683716,
+                0.12999999523162842,
+                -1.840000033378601
+              ],
+              "samples": 512,
+              "spacing": [
+                0.46000000834465027,
+                0.5299999713897705,
+                0.5299999713897705
+              ],
+              "visibility": false
+            },
+            "quality": "balanced",
+            "rotation_deg": 0.0,
+            "source": {
+              "kind": "constant",
+              "rgb": [
+                0.7900000214576721,
+                0.9049999713897705,
+                1.0
+              ]
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    },
+    "sh18": {
+      "runs": [
+        {
+          "p50": 1.51867,
+          "p95": 3.11338,
+          "p99": 5.33654,
+          "first_wait": 4.4921,
+          "session": 65.0664
+        },
+        {
+          "p50": 1.63608,
+          "p95": 3.41029,
+          "p99": 5.15183,
+          "first_wait": 5.7999,
+          "session": 66.9931
+        },
+        {
+          "p50": 2.73871,
+          "p95": 5.46213,
+          "p99": 6.62396,
+          "first_wait": 4.8175,
+          "session": 78.1245
+        }
+      ],
+      "median": {
+        "p50": 1.63608,
+        "p95": 3.41029,
+        "p99": 5.33654,
+        "first_wait": 4.8175,
+        "session": 66.9931
+      },
+      "timed": {
+        "p50": 1.42792,
+        "p95": 3.93613,
+        "p99": 5.30733,
+        "first_wait": 5.7532,
+        "session": 73.7347,
+        "gpu_main_ms": {
+          "p50": 0.735375,
+          "p95": 2.672792,
+          "rejected": 0,
+          "valid": 1800
+        },
+        "host_submit_ms": {
+          "p50": 0.11096,
+          "p95": 0.41313,
+          "p99": 0.6735
+        },
+        "host_wait_ms": {
+          "p50": 1.28267,
+          "p95": 3.80558,
+          "p99": 5.08113
+        },
+        "ibl": {
+          "active": true,
+          "cosine_samples": 1024,
+          "face_size": 128,
+          "input_size": [
+            512,
+            256
+          ],
+          "levels": 6,
+          "linear_scale": 2.0,
+          "mean_rgb": [
+            0.7900000214576721,
+            0.9049999713897705,
+            1.0
+          ],
+          "panorama_upload_bytes": 1398096,
+          "precompute_dispatches": 7,
+          "probes": {
+            "basis": "world_sh_e_over_pi",
+            "missing_mask": 0,
+            "nodes": 768,
+            "page_bytes": 14592,
+            "page_writes": 0,
+            "resident_bytes": 233472,
+            "terms": 18,
+            "valid": 735
+          },
+          "resident_bytes": 1099152,
+          "samples": 256,
+          "settings": {
+            "background": false,
+            "diffuse": "sh9",
+            "intensity": 0.7200000286102295,
+            "local_hits": false,
+            "probes": {
+              "bounce": true,
+              "contact": true,
+              "counts": [
+                16,
+                6,
+                8
+              ],
+              "enabled": true,
+              "missing_pages": [],
+              "order": "sh18",
+              "origin": [
+                -3.450000047683716,
+                0.12999999523162842,
+                -1.840000033378601
+              ],
+              "samples": 512,
+              "spacing": [
+                0.46000000834465027,
+                0.5299999713897705,
+                0.5299999713897705
+              ],
+              "visibility": true
+            },
+            "quality": "balanced",
+            "rotation_deg": 0.0,
+            "source": {
+              "kind": "constant",
+              "rgb": [
+                0.7900000214576721,
+                0.9049999713897705,
+                1.0
+              ]
+            }
+          }
+        },
+        "adapter": "Apple M4 Pro",
+        "backend": "Metal"
+      }
+    }
+  }
+}

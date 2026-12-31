@@ -51,13 +51,15 @@ pub struct Ibl {
     pub local_hits: bool,
     pub diffuse: DiffuseFilter,
     pub quality: IblQuality,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub probes: Option<crate::ProbeGrid>,
 }
 
 impl Channel {
     pub fn is_ibl(self) -> bool {
         matches!(
             self,
-            Self::Irradiance | Self::IblDiffuse | Self::IblSpecular
+            Self::Irradiance | Self::IblDiffuse | Self::IblSpecular | Self::ProbeWeight
         )
     }
 }
@@ -98,11 +100,53 @@ impl SceneFile {
                 "/render/ibl/local_hits: supports up to 32 static analytic shapes only".into(),
             );
         }
+        if let Some(grid) = &ibl.probes {
+            if ibl.local_hits {
+                return Err(
+                    "/render/ibl/probes: disable local_hits to avoid double occlusion".into(),
+                );
+            }
+            grid.validate(self)?;
+        } else if r.channel == Channel::ProbeWeight {
+            return Err("/render/channel: probe_weight requires probes".into());
+        }
         ibl.validate()
     }
 }
 
 impl Ibl {
+    /// Returns whether the existing world-space coefficients still apply.
+    pub fn same_probe_bake(&self, next: &Self) -> bool {
+        match (&self.probes, &next.probes) {
+            (None, None) => true,
+            (Some(a), Some(b)) => {
+                a.same_bake(b)
+                    && self.rotation_deg == next.rotation_deg
+                    && self.source == next.source
+            }
+            _ => false,
+        }
+    }
+
+    pub fn check_source(&self, next: &Self) -> Result<(), String> {
+        if self.source != next.source || self.quality != next.quality {
+            return Err("reload scene to change IBL source or quality".into());
+        }
+        Ok(())
+    }
+
+    /// Shared by Session edits and callers that submit frames directly to Forward.
+    pub fn check_reuse(&self, next: &Self) -> Result<(), String> {
+        self.check_source(next)?;
+        if !self.same_probe_bake(next) {
+            return Err("reload scene to change the probe bake or its orientation".into());
+        }
+        if next.probes.is_some() && next.local_hits {
+            return Err("/render/ibl/probes: disable local_hits to avoid double occlusion".into());
+        }
+        Ok(())
+    }
+
     pub fn validate(&self) -> Result<(), String> {
         if !(-360.0..=360.).contains(&self.rotation_deg) || !(0.0..=16.).contains(&self.intensity) {
             return Err(
@@ -236,6 +280,7 @@ mod tests {
             local_hits: false,
             diffuse: DiffuseFilter::Sh9,
             quality: IblQuality::High,
+            probes: None,
         };
         f.render.channel = Channel::Irradiance;
         assert!(f.validate().is_err());
